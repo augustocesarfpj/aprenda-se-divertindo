@@ -28,6 +28,7 @@ with trilhas(trilha, nome_trilha, materia, nome_materia) as (
     ('geral','Geral','pcd','Pessoas com Deficiência'),
     ('geral','Geral','ia','IA e Inovação'),
     ('geral','Geral','sust','Sustentabilidade'),
+    ('geral','Geral','tran','Legislação de Trânsito'),
     ('geral','Geral','adua','Leg. Aduaneira'),
     ('geral','Geral','eco','Economia e Finanças'),
     ('geral','Geral','aud','Auditoria'),
@@ -111,9 +112,21 @@ with trilhas(trilha, nome_trilha, materia, nome_materia) as (
     ('administrativa','Administrativa','pcd','Pessoas com Deficiência'),
     ('administrativa','Administrativa','ia','IA e Inovação'),
     ('administrativa','Administrativa','sust','Sustentabilidade')
+    ,('prf','PRF','tran','Legislação de Trânsito')
+    ,('prf','PRF','port','Português')
+    ,('prf','PRF','rl','Raciocínio Lógico')
+    ,('prf','PRF','inf','Informática')
+    ,('prf','PRF','fis','Física')
+    ,('prf','PRF','const','Dir. Constitucional')
+    ,('prf','PRF','adm','Dir. Administrativo')
+    ,('prf','PRF','pen','Dir. Penal')
+    ,('prf','PRF','ppen','Processo Penal')
+    ,('prf','PRF','leg','Legislação Especial')
+    ,('prf','PRF','dh','Direitos Humanos')
+    ,('prf','PRF','geo','Geografia')
 ),
 ordem(trilha, pos) as (
-  values ('policial',1),('tribunais',2),('fiscal',3),('administrativa',4),('saude',5),('enem',6),('geral',7)
+  values ('policial',1),('prf',2),('tribunais',3),('fiscal',4),('administrativa',5),('saude',6),('enem',7),('geral',8)
 ),
 linhas as (
   select o.pos, t.nome_trilha, t.nome_materia, q.id, q.nivel
