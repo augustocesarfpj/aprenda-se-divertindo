@@ -14877,6 +14877,7 @@ function loadCloud(){
 const CONTATO="augustocesarfpj@gmail.com";
 const URLH=(location.hash||"")+"&"+(location.search||"");
 const RECOVERY=/type=recovery/.test(URLH),LINKERR=/error_code=otp_expired|error=access_denied/.test(URLH);
+const CADASTRO=/(^|[?&#])cadastro=1(&|$)/.test(URLH);
 function cleanUrl(){try{history.replaceState(null,"",location.pathname)}catch(e){}}
 function openNewPass(){$("npTitle").textContent="Crie sua senha nova";$("npTitle").previousElementSibling.textContent="Recuperar senha";$("npMsg").textContent="";$("npMsg").className="small";$("npPass").value="";$("npPass2").value="";$("ovNewPass").hidden=false;$("npPass").focus()}
 async function initCloud(){
@@ -14890,6 +14891,7 @@ async function initCloud(){
     const u=s?s.user:null;if((u&&u.id)!==(user&&user.id))setTimeout(()=>setUser(u),0)});
   if(RECOVERY&&user){cleanUrl();openNewPass()}
   else if(LINKERR){cleanUrl();openAuth("reset");authMsg("Esse link expirou ou já foi usado. Digite seu e-mail para receber outro.",true)}
+  else if(CADASTRO){cleanUrl();if(!user)openAuth("up")}
 }
 $("npClose").onclick=()=>{$("ovNewPass").hidden=true};
 $("npForm").onsubmit=async ev=>{
