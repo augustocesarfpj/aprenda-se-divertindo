@@ -270,6 +270,11 @@ h1 em{font-style:normal;color:var(--money)}
 .studybox.hero .chipbtn{background:transparent;color:#fff;border-color:#3A4668}
 .studybox.hero .chipbtn[aria-pressed="true"]{background:#fff;color:#16203A;border-color:#fff}
 .dombox{display:grid;gap:10px;background:transparent;border:0;box-shadow:none;padding:0}
+.staba{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:5px}.staba[hidden]{display:none}
+.staba button{position:relative;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.staba button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.staba button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.stnew{position:absolute;top:8px;right:10px;width:9px;height:9px;border-radius:50%;background:#E5677F}
 .dmhead{display:flex;justify-content:space-between;align-items:baseline}.dmhead h2{margin:0;font:800 1.3rem/1.1 var(--f-display)}
 .dmcard{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
 .dmcard:hover{border-color:var(--ink)}
@@ -565,9 +570,10 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
   <div class="pane tab-estudo">
     <div class="panehead">
       <span class="eyebrow">Aprenda se divertindo</span>
-      <h2>Estudo com cartões</h2>
+      <h2 id="stTitle">Estudo com cartões</h2>
     </div>
-    <div class="sheet panel" style="gap:10px">
+    <div class="staba" id="stSeg" role="tablist" aria-label="Modo de estudo" hidden><button type="button" role="tab" data-aba="c" id="stSegC">Cartões</button><button type="button" role="tab" data-aba="d" id="stSegD">Domínio<i class="stnew" id="stSegNew" hidden aria-label="novo"></i></button></div>
+    <div class="sheet panel" style="gap:10px" id="stTrackBox">
       <span class="eyebrow">Trilha do estudo</span>
       <div class="chips" id="stTracks" role="group" aria-label="Trilha do estudo"></div>
     </div>
@@ -16878,15 +16884,27 @@ function domScan(M,d){
     out.push({a,i,st,pode,fim,cls:!pode?"lock":fim?"trophy":st.abre?"done":"cur"});if(!st.abre)aberto=false});
   return out;
 }
+var STABA="c";try{if(localStorage.getItem("gm-st-aba")==="d")STABA="d"}catch(e){}
+function stAplica(on){
+  const seg=$("stSeg");if(!seg)return;seg.hidden=!on;
+  const d=on&&STABA==="d";
+  $("stTrackBox").hidden=d;$("studyBox").hidden=d;$("domBox").hidden=!d;
+  $("stTitle").textContent=d?"Domínio por matéria":"Estudo com cartões";
+  $("stSegC").setAttribute("aria-selected",String(!d));$("stSegD").setAttribute("aria-selected",String(d));
+  let visto=false;try{visto=localStorage.getItem("gm-dom-visto")==="1"}catch(e){}
+  if(d&&!visto){visto=true;try{localStorage.setItem("gm-dom-visto","1")}catch(e){}}
+  $("stSegNew").hidden=visto;
+}
+function stAba(v){STABA=v==="d"?"d":"c";try{localStorage.setItem("gm-st-aba",STABA)}catch(e){}stAplica(domVisible())}
 function domRender(){
   const box=$("domBox");if(!box||typeof DOMX==="undefined")return;
   if(user&&sb&&DOMV.uid!==user.id){DOMV.uid=user.id;DOMV.admin=false;const uid=user.id;
     sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){DOMV.admin=true;domRender()}}).catch(()=>{})}
   if(!user&&DOMV.uid){DOMV.uid=null;DOMV.admin=false}
-  if(!domVisible()){box.hidden=true;return}
-  box.hidden=false;if(user&&sb&&!(DOMS.uid===user.id&&DOMS.ok))domSync();
+  if(!domVisible()){box.hidden=true;stAplica(false);return}
+  stAplica(true);if(user&&sb&&!(DOMS.uid===user.id&&DOMS.ok))domSync();
   const d=domLoad();
-  let h='<div class="dmhead"><h2>Domínio</h2><span class="small">Em teste, só você vê</span></div>';
+  let h='<div class="dmhead"><span class="small">Em teste, só você vê</span></div>';
   DOMX.forEach((M,k)=>{
     const sc=domScan(M,d),ab=sc.filter(x=>x.st.abre).length,cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
     const deg=Math.round(ab/M.a.length*360);
@@ -17040,7 +17058,7 @@ function domFim(){
   $("domAgain").hidden=!st.cur;
   $("domEnd").hidden=false;
 }
-function domBack(toStudy){const R=DOMR;DOMR=null;if(!toStudy&&R){DOMV.m=R.m;domOpenSubj(R.i);return}show("start");setTab("estudo")}
+function domBack(toStudy){const R=DOMR;DOMR=null;if(!toStudy&&R){DOMV.m=R.m;domOpenSubj(R.i);return}STABA="d";show("start");setTab("estudo")}
 if($("domNext")){$("domNext").onclick=()=>{sfx.click();domNext()};
   $("domBack").onclick=()=>{sfx.click();domBack()};$("domHome").onclick=()=>{sfx.click();const m=DOMR?DOMR.m:DOMV.m;DOMR=null;domOpenMap(m)};
   $("ddTxt").oninput=()=>{ddCount();$("ddMsg").textContent=""};$("ddShow").onclick=()=>{sfx.click();ddShow()};$("ddSave").onclick=()=>{sfx.click();ddSave()};$("ddBack").onclick=()=>{sfx.click();domBack()};
@@ -17051,7 +17069,7 @@ function renderStudyBox(){
   domRender();
   const box=$("studyBox");if(!box)return;
   if(!sb){box.innerHTML='<span class="eyebrow">Módulo de estudo</span><p class="small" style="margin:0">O estudo com cartões está indisponível no momento. Tente de novo mais tarde.</p>';return}
-  box.hidden=false;box.classList.remove("hero");
+  box.hidden=(STABA==="d"&&domVisible());box.classList.remove("hero");
   if(!user){
     box.innerHTML='<span class="eyebrow">Módulo de estudo · exclusivo para quem tem conta</span><h2>Estude com cartões que voltam na hora certa</h2><p class="small" style="margin:0">Você diz se sabe, vê a resposta e marca se acertou. O que você domina aparece cada vez menos; o que erra volta logo. E o jogo avisa quando você tinha certeza, mas errou.</p><div class="row"><button class="btn" type="button" id="stSignup">Criar conta grátis</button><button class="btn ghost" type="button" id="stLogin">Já tenho conta</button></div>';
     $("stSignup").onclick=()=>{sfx.click();openAuth("up")};$("stLogin").onclick=()=>{sfx.click();openAuth("in")};return;
@@ -17236,6 +17254,7 @@ $("sOk").onclick=()=>grade(true);
 $("sBad").onclick=()=>grade(false);
 $("sBack").onclick=()=>{sfx.click();leaveStudy();setTab("estudo")};
 $("seHome").onclick=()=>{sfx.click();leaveStudy();setTab("estudo")};
+document.querySelectorAll("#stSeg [data-aba]").forEach(b=>b.onclick=()=>{sfx.click();stAba(b.dataset.aba);window.scrollTo(0,0)});
 $("seDom").onclick=()=>{sfx.click();stopSTimer();flushStudy();domOpenMap(DOMV.m)};
 document.addEventListener("keydown",e=>{
   if($("study").hidden||$("studyCard").hidden||!$("ovReport").hidden)return;
