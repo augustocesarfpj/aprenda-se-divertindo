@@ -230,7 +230,86 @@ h1 em{font-style:normal;color:var(--money)}
 #authMsg.err,#delMsg.err,#rpMsg.err{color:var(--dropout)}
 /* estudo */
 .studybox{border-color:var(--money)}
-.dombox{border-color:var(--ink)}
+.scard{border-radius:22px;box-shadow:0 7px 0 -3px #E3E7E0,0 14px 0 -6px #D6DCD2,0 12px 30px -16px rgba(22,32,58,.35)}
+.stag{margin:0;justify-self:start;font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--dropout-soft);color:#8E2340}
+.sgrade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sgrade .btn{width:100%;justify-content:center}
+.sgbtn{min-height:62px;border:0;border-radius:14px;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.sgbtn b{font-size:1.02rem}.sgbtn small{font-size:.75rem;opacity:.9}.sgbtn kbd{background:rgba(255,255,255,.2);color:#fff;border-color:transparent}
+.sgbtn.ok{background:var(--money)}.sgbtn.bad{background:var(--dropout)}
+.sgbtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#studyEnd .sebig{font:800 clamp(1.6rem,6vw,2.1rem)/1.1 var(--f-display);margin:0}
+.setiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.setiles div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.setiles b{font:800 1.6rem/1 var(--f-display)}.setiles b.ok{color:var(--money)}.setiles b.bad{color:var(--dropout)}
+.setiles span{font-size:.78rem;color:var(--muted)}
+.sealert{background:var(--dropout-soft);border-radius:12px;padding:12px 14px;display:grid;gap:6px;font-size:.9rem}
+.sealert b{color:#8E2340}.sealert ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.secal{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
+.secbars{display:flex;gap:6px;align-items:flex-end}
+.secbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;min-height:96px}
+.secbars i{display:block;width:100%;border-radius:6px;background:#C7CFC3}
+.secbars span{font-family:var(--f-mono);font-size:.68rem;color:var(--muted)}
+.secbars .v{color:var(--ink);font-weight:600}
+.studybox.hero{background:var(--ink);color:#fff;border-color:var(--ink);border-radius:18px;gap:14px}
+.studybox.hero .eyebrow{color:#C9D2E3}
+.sthead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.stk{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-mono);font-size:.75rem;font-weight:600;background:var(--money);color:#fff;padding:3px 9px;border-radius:999px}
+.stbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.stbig b{font:800 3rem/1 var(--f-display)}
+.stbig span{color:#C9D2E3;font-size:1rem}
+.stseg{display:flex;gap:5px;height:9px}.stseg i{display:block;border-radius:5px}
+.stleg{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:#C9D2E3}.stleg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
+.stgo{height:50px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+.stgo:hover{background:#E9EEF7}
+.studybox.hero .stmini{color:#C9D2E3}.studybox.hero .stmini b{color:#fff}.studybox.hero .stmini .warn b{color:#F5A3B3}
+.stfoot{display:grid;gap:10px;border-top:1px solid #2E3A5C;padding-top:12px}
+.studybox.hero .small{color:#C9D2E3}.studybox.hero .small b{color:#fff}
+.studybox.hero .linkbtn{color:#fff}
+.studybox.hero .chipbtn{background:transparent;color:#fff;border-color:#3A4668}
+.studybox.hero .chipbtn[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
+.dombox{display:grid;gap:10px;background:transparent;border:0;box-shadow:none;padding:0}
+.dmhead{display:flex;justify-content:space-between;align-items:baseline}.dmhead h2{margin:0;font:800 1.3rem/1.1 var(--f-display)}
+.dmcard{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
+.dmcard:hover{border-color:var(--ink)}
+.dmring{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.dmring>span{width:44px;height:44px;border-radius:50%;background:var(--sheet);display:flex;align-items:center;justify-content:center;font:600 .8rem var(--f-mono)}
+.dmtx{flex:1;display:grid;gap:3px;min-width:0}.dmtx b{font-size:1rem}
+.dmgo{font-size:1.6rem;color:var(--muted)}
+.dmview{display:grid;gap:14px}
+.dmtop{display:flex;gap:12px;align-items:center}.dmtop h1{margin:0;font:800 clamp(1.3rem,5vw,1.6rem)/1.1 var(--f-display)}
+.dmback{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--sheet);font-size:1.4rem;color:var(--ink);cursor:pointer}
+.dmprog{display:flex;align-items:center;gap:10px}.dmprog .sbar{flex:1;height:10px}
+.dmap{position:relative;padding:8px 0 24px;display:grid;gap:18px}
+.dmline{position:absolute;left:0;top:0;pointer-events:none}
+.dmnode{position:relative;width:150px;margin-left:calc(var(--x) * (100% - 150px));display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.dmnode b{font-size:.92rem;line-height:1.2}.dmnode .small{color:var(--muted)}
+.dmbtn{background:none;border:0;padding:0;cursor:pointer;border-radius:50%}
+.dmbtn:disabled{cursor:default}
+.dmbtn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.dmo{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.dmi{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.dmnode.cur .dmo{width:88px;height:88px}.dmnode.cur .dmi{width:72px;height:72px;background:var(--ink);color:#fff;box-shadow:0 6px 0 #0B1226}
+.dmnode.done .dmi{background:var(--money);color:#fff;box-shadow:0 5px 0 #0F5534}
+.dmnode.trophy .dmi{background:#E8B04A;color:var(--ink);box-shadow:0 5px 0 #B9851F}
+.dmnode.lock .dmi{background:#E4E8E1;color:#8A92A0}.dmnode.lock b{color:#8A92A0}
+.dmnode .dmbtn:not(:disabled):active .dmi{transform:translateY(3px);box-shadow:none}
+.dmhero{display:flex;gap:16px;align-items:center;padding:18px}
+.dmbig{width:104px;height:104px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.dmbig>span{width:84px;height:84px;border-radius:50%;background:var(--sheet);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dmbig b{font:800 1.5rem/1 var(--f-display)}
+.dmmsg{display:grid;gap:6px}.dmmsg .ok{color:var(--money)}
+.dmtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dmtile{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:3px}
+.dmtile.now{background:var(--ink);color:#fff;border-color:var(--ink)}.dmtile.now .small{color:#C9D2E3}
+.dmtile.ok{border-color:var(--money);background:var(--money-soft)}
+.dmplay{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0;border-radius:14px;background:var(--money);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;box-shadow:0 5px 0 #0F5534;cursor:pointer}
+.dmplay:active{transform:translateY(3px);box-shadow:none}
+.dmrev{display:grid;gap:8px;padding:14px}.dmrev ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dmrev li{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}.dmrev li b{color:var(--dropout);white-space:nowrap}
+.dmdisc{display:flex;gap:12px;align-items:center;padding:14px;border:2px dashed var(--line);box-shadow:none;color:var(--muted)}
+.dmdisc.on{border-style:solid;color:var(--ink)}.dmdisc .dmtx b{color:var(--ink)}
+.dmpen{color:var(--ink);display:flex}
 .dompath{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .domnode{position:relative;padding-left:0}
 .domnode:not(:last-child)::after{content:"";position:absolute;left:27px;top:56px;bottom:-4px;width:2px;background:var(--line)}
@@ -632,7 +711,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
 <section id="study" hidden>
   <div class="studywrap">
     <div class="row" style="justify-content:space-between">
-      <button class="iconbtn" type="button" id="sBack">← Voltar à capa</button>
+      <button class="iconbtn" type="button" id="sBack">← Voltar ao Estudo</button>
       <span class="small mono" id="sProg"></span>
     </div>
     <div class="sbar"><i id="sBar"></i></div>
@@ -641,11 +720,12 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
     <div class="sheet scard" id="studyCard">
       <div class="shead"><span class="eyebrow" id="sKind"></span><span class="stime" id="sTime" role="timer" aria-label="Tempo para pensar">45s</span></div>
       <div class="stbar" aria-hidden="true"><i id="sTBar"></i></div>
+      <p class="stag" id="sTag" hidden></p>
       <p class="sq" id="sQ"></p>
       <ul class="sopts" id="sOpts" hidden></ul>
       <div id="sAsk" class="sacts">
         <p class="small" style="margin:0" id="sAskTip">Pense na resposta. Você sabe?</p>
-        <div class="row"><button class="btn" type="button" id="sKnow">Sei <kbd>1</kbd></button><button class="btn ghost" type="button" id="sDont">Não sei <kbd>2</kbd></button></div>
+        <div class="sgrade"><button class="btn ghost" type="button" id="sDont">Não sei <kbd>2</kbd></button><button class="btn" type="button" id="sKnow">Sei <kbd>1</kbd></button></div>
       </div>
       <div id="sAnswer" class="sans" hidden>
         <span class="eyebrow">Resposta</span>
@@ -655,15 +735,17 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       </div>
       <div id="sGrade" class="sacts" hidden>
         <p class="small" style="margin:0" id="sGradeTip"></p>
-        <div class="row"><button class="btn money" type="button" id="sOk">Acertei <kbd>1</kbd></button><button class="btn danger" type="button" id="sBad">Errei <kbd>2</kbd></button></div>
+        <div class="sgrade"><button class="sgbtn bad" type="button" id="sBad"><b>Errei <kbd>2</kbd></b><small id="sBadSub"></small></button><button class="sgbtn ok" type="button" id="sOk"><b>Acertei <kbd>1</kbd></b><small id="sOkSub"></small></button></div>
       </div>
     </div>
     <div class="sheet panel" id="studyEnd" hidden>
-      <span class="eyebrow">Módulo de estudo</span>
-      <h2 id="seTitle"></h2>
-      <div class="stats" id="seStats"></div>
+      <span class="eyebrow" id="seKick">Sessão concluída</span>
+      <h2 id="seTitle" class="sebig"></h2>
+      <div class="setiles" id="seStats"></div>
+      <div class="sealert" id="seAlert" hidden></div>
+      <div class="secal"><span class="eyebrow">Próximas revisões</span><div class="secbars" id="seCal"></div></div>
       <p class="small" id="seMsg" style="margin:0"></p>
-      <div class="row"><button class="btn" type="button" id="seHome">Voltar à capa</button></div>
+      <div class="row"><button class="btn" type="button" id="seHome">Voltar ao Estudo</button><button class="btn ghost" type="button" id="seDom" hidden>Ir para o Domínio</button></div>
     </div>
   </div>
 </section>
@@ -671,8 +753,11 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
 <!-- DOMÍNIO (teste) -->
 <section id="dom" hidden>
   <div class="studywrap">
+    <div id="domMapV" class="dmview" hidden></div>
+    <div id="domSubjV" class="dmview" hidden></div>
+    <div id="domPlay" class="studywrap" style="max-width:none">
     <div class="row" style="justify-content:space-between">
-      <button class="iconbtn" type="button" id="domBack">← Voltar ao caminho</button>
+      <button class="iconbtn" type="button" id="domBack">← Voltar ao assunto</button>
       <span class="small mono" id="domProg"></span>
     </div>
     <div class="sbar"><i id="domBar"></i></div>
@@ -710,6 +795,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <h2 id="domEndTitle"></h2>
       <p class="small" id="domEndMsg" style="margin:0"></p>
       <div class="row"><button class="btn money" type="button" id="domAgain">Próxima rodada</button><button class="btn ghost" type="button" id="domHome">Voltar ao caminho</button></div>
+    </div>
     </div>
   </div>
 </section>
@@ -16291,31 +16377,93 @@ function domState(d,a){
   const total=lv.reduce((s,l)=>s+l.n,0),feitas=lv.reduce((s,l)=>s+l.feitas,0);
   return{lv,cur,total,feitas,abre:lv[0].ok&&lv[1].ok,completo:lv.every(l=>l.ok)};
 }
+var DOMI={"check": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12l5 5L20 7\"/></svg>", "lock": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/></svg>", "play": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 5v14l11-7z\"/></svg>", "trophy": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3\"/></svg>", "pen": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/></svg>"};
+function domScan(M,d){
+  let aberto=true;const out=[];
+  M.a.forEach((a,i)=>{const st=domState(d,a),pode=aberto;const fim=st.completo&&(!a.d||!!(d.disc&&d.disc[domDK(i,M)]));
+    out.push({a,i,st,pode,fim,cls:!pode?"lock":fim?"trophy":st.abre?"done":"cur"});if(!st.abre)aberto=false});
+  return out;
+}
 function domRender(){
-  const box=$("domBox");if(!box||typeof DOMX==="undefined")return;const M=domM();
+  const box=$("domBox");if(!box||typeof DOMX==="undefined")return;
   if(user&&sb&&DOMV.uid!==user.id){DOMV.uid=user.id;DOMV.admin=false;const uid=user.id;
     sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){DOMV.admin=true;domRender()}}).catch(()=>{})}
   if(!user&&DOMV.uid){DOMV.uid=null;DOMV.admin=false}
   if(!domVisible()){box.hidden=true;return}
   box.hidden=false;if(user&&sb&&!(DOMS.uid===user.id&&DOMS.ok))domSync();
-  const d=domLoad();let aberto=true,feitos=0;
-  let h='<div class="row" style="justify-content:space-between"><span class="eyebrow">Domínio · em teste, só você vê</span><span class="small mono" id="domCount"></span></div><div class="chips" role="group" aria-label="Matéria do Domínio">'+DOMX.map((x,k)=>'<button type="button" class="chipbtn" data-domm="'+k+'" aria-pressed="'+(k===DOMV.m)+'">'+x.n+'</button>').join("")+'</div><h2>'+M.n+'</h2><p class="small" style="margin:0">Os assuntos abrem um de cada vez. Chegue a Profissional para abrir o próximo. A discursiva abre junto com o próximo assunto. Expert e a discursiva completam o troféu 🏆.</p><ol class="dompath">';
-  M.a.forEach((a,i)=>{
-    const st=domState(d,a),pode=aberto;if(st.abre)feitos++;
-    const fim=st.completo&&(!a.d||!!(d.disc&&d.disc[domDK(i,M)]));
-    const cls=!pode?"lock":fim?"done":st.abre?"pro":"cur";
-    const ico=!pode?"🔒":fim?"🏆":st.abre?"✓":"▶";
-    h+='<li class="domnode '+cls+'"><button type="button" class="dombtn" data-dom="'+i+'"'+(pode&&st.cur?'':' disabled')+'><span class="domico" aria-hidden="true">'+ico+'</span><span class="domtxt"><b>'+(i+1)+'. '+a.n+'</b>';
-    if(pode)h+='<span class="small">'+st.feitas+' de '+st.total+' questões'+(st.cur?' · agora: '+st.cur.nome:' · tudo feito')+'</span>';
-    else h+='<span class="small">Abre quando você chegar a Profissional no assunto anterior</span>';
-    h+='<span class="domlv">'+st.lv.map(l=>'<i class="'+(l.n===0?"vazio":l.ok?"on":(st.cur&&st.cur.k===l.k&&pode?"now":""))+'" title="'+(l.n===0?"Em breve":l.feitas+"/"+l.n)+'">'+l.nome+(l.n===0?" · em breve":"")+'</i>').join("")+'</span></span></button>'+domDiscBtn(i,pode,st,d)+'</li>';
-    if(!st.abre)aberto=false;
+  const d=domLoad();
+  let h='<div class="dmhead"><h2>Domínio</h2><span class="small">Em teste, só você vê</span></div>';
+  DOMX.forEach((M,k)=>{
+    const sc=domScan(M,d),ab=sc.filter(x=>x.st.abre).length,cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
+    const deg=Math.round(ab/M.a.length*360);
+    const agora=cur?("Agora: "+cur.a.n+(cur.st.cur?" · "+cur.st.cur.nome:"")):"Tudo concluído";
+    h+='<button type="button" class="dmcard" data-domm="'+k+'"><span class="dmring" style="background:conic-gradient(var(--money) '+deg+'deg,var(--money-soft) 0)"><span>'+ab+'/'+M.a.length+'</span></span><span class="dmtx"><b>'+M.n+'</b><span class="small"></span></span><span class="dmgo" aria-hidden="true">›</span></button>';
   });
-  h+='</ol><p class="small" style="margin:0">'+(user?(DOMS.ok&&DOMS.uid===user.id?"Seu progresso fica salvo na sua conta.":"Sincronizando seu progresso com a conta…"):"Seu progresso fica salvo só neste aparelho. Entre na sua conta para não perder nada.")+'</p>';
-  box.innerHTML=h;$("domCount").textContent=feitos+" de "+M.a.length;
-  box.querySelectorAll(".dombtn").forEach(b=>b.onclick=()=>{sfx.click();domStart(+b.dataset.dom)});
-  box.querySelectorAll("[data-domm]").forEach(b=>b.onclick=()=>{sfx.click();DOMV.m=+b.dataset.domm;try{localStorage.setItem("gm-dom-m",DOMV.m)}catch(e){}domRender()});
-  box.querySelectorAll(".domdisc").forEach(b=>b.onclick=()=>{sfx.click();domDisc(+b.dataset.disc)});
+  h+='<p class="small" style="margin:0">'+(user?(DOMS.ok&&DOMS.uid===user.id?"Seu progresso fica salvo na sua conta.":"Sincronizando seu progresso com a conta…"):"Seu progresso fica salvo só neste aparelho. Entre na sua conta para não perder nada.")+'</p>';
+  box.innerHTML=h;
+  box.querySelectorAll(".dmcard").forEach((b,k)=>{const M=DOMX[k],sc=domScan(M,d),cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
+    b.querySelector(".dmtx .small").textContent=cur?("Agora: "+cur.a.n+(cur.st.cur?" · "+cur.st.cur.nome:"")):"Tudo concluído";
+    b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)}});
+}
+function domView(v){$("domMapV").hidden=v!=="map";$("domSubjV").hidden=v!=="subj";$("domPlay").hidden=v!=="play";window.scrollTo(0,0)}
+var DOMX_OFF=[.2,.72,.28,.66,.16,.6,.34,.78,.22,.62,.3,.7];
+function domOpenMap(m){
+  if(DOMX[m]){DOMV.m=m;try{localStorage.setItem("gm-dom-m",m)}catch(e){}}
+  DOMR=null;show("dom");domView("map");
+  const M=domM(),d=domLoad(),sc=domScan(M,d),ab=sc.filter(x=>x.st.abre).length;
+  let h='<div class="dmtop"><button class="dmback" type="button" id="dmBackE" aria-label="Voltar ao Estudo">‹</button><div><span class="eyebrow">Domínio</span><h1>'+M.n+'</h1></div></div>'+
+    '<div class="chips" role="group" aria-label="Matéria">'+DOMX.map((x,k)=>'<button type="button" class="chipbtn" data-domm="'+k+'" aria-pressed="'+(k===DOMV.m)+'">'+x.n.replace("Direito ","")+'</button>').join("")+'</div>'+
+    '<div class="dmprog"><div class="sbar"><i style="width:'+Math.round(ab/M.a.length*100)+'%"></i></div><span class="small mono">'+ab+' de '+M.a.length+' assuntos</span></div>'+
+    '<div class="dmap" id="dmMap"><svg class="dmline" id="dmLine" aria-hidden="true"></svg>';
+  let lockShown=false;
+  sc.forEach((x,k)=>{
+    const st=x.st,deg=Math.round(st.feitas/Math.max(1,st.total)*360);let sub="";
+    if(x.cls==="lock"){sub=lockShown?"":"abre no Profissional";lockShown=true}
+    else if(x.cls==="trophy")sub="Troféu";
+    else if(x.cls==="cur"){const c=st.cur;sub=c?(c.feitas<c.n?c.nome+" · faltam "+(c.n-c.feitas):c.nome+" · "+Math.round(c.acc*100)+"%"):""}
+    else{const top=[...st.lv].reverse().find(l=>l.ok&&l.n);sub=(top?top.nome:"")+(st.cur?" · agora "+st.cur.nome:"")}
+    const icon=DOMI[{lock:"lock",trophy:"trophy",cur:"play",done:"check"}[x.cls]];
+    h+='<div class="dmnode '+x.cls+'" style="--x:'+DOMX_OFF[k%DOMX_OFF.length]+'"><button type="button" class="dmbtn" data-i="'+k+'"'+(x.pode?'':' disabled')+' aria-label="'+(k+1)+'. '+x.a.n.replace(/"/g,"")+'"><span class="dmo" style="background:'+(x.cls==="lock"?"transparent":'conic-gradient(var(--money) '+deg+'deg,#D6DCD2 0)')+'"><span class="dmi">'+icon+'</span></span></button><b>'+(k+1)+'. '+x.a.n+'</b>'+(sub?'<span class="mono small">'+sub+'</span>':'')+'</div>';
+  });
+  h+='</div>';
+  const v=$("domMapV");v.innerHTML=h;
+  $("dmBackE").onclick=()=>{sfx.click();domBack(true)};
+  v.querySelectorAll("[data-domm]").forEach(b=>b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)});
+  v.querySelectorAll(".dmbtn").forEach(b=>b.onclick=()=>{sfx.click();domOpenSubj(+b.dataset.i)});
+  requestAnimationFrame(domLine);
+}
+function domLine(){
+  const map=$("dmMap"),svg=$("dmLine");if(!map||!svg)return;
+  const r0=map.getBoundingClientRect(),pts=[...map.querySelectorAll(".dmo")].map(e=>{const r=e.getBoundingClientRect();return[r.left-r0.left+r.width/2,r.top-r0.top+r.height/2]});
+  svg.setAttribute("width",r0.width);svg.setAttribute("height",r0.height);
+  if(pts.length<2){svg.innerHTML="";return}
+  let dp="M"+pts[0][0]+" "+pts[0][1];for(let k=1;k<pts.length;k++){const [x0,y0]=pts[k-1],[x1,y1]=pts[k],my=(y0+y1)/2;dp+=" C "+x0+" "+my+", "+x1+" "+my+", "+x1+" "+y1}
+  svg.innerHTML='<path d="'+dp+'" fill="none" stroke="#C7CFC3" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round"/>';
+}
+addEventListener("resize",()=>{if(!$("domMapV").hidden)domLine()});
+function domOpenSubj(i){
+  const M=domM(),d=domLoad(),sc=domScan(M,d),x=sc[i];if(!x||!x.pode)return;
+  DOMR=null;show("dom");domView("subj");
+  const st=x.st,a=x.a,c=st.cur||[...st.lv].reverse().find(l=>l.n)||st.lv[0];
+  const deg=Math.round(c.feitas/Math.max(1,c.n)*360);
+  let msg;
+  if(!st.cur)msg="Você concluiu todos os níveis deste assunto.";
+  else if(c.feitas<c.n)msg="Faltam "+(c.n-c.feitas)+" questões, com "+Math.round(c.thr*100)+"% de acerto, para chegar a "+c.nome+".";
+  else msg="Para chegar a "+c.nome+" você precisa de "+Math.round(c.thr*100)+"% de acerto. As que errou voltam na próxima rodada.";
+  const tiles=st.lv.map((l,k)=>'<div class="dmtile'+(st.cur&&st.cur.k===l.k?" now":l.ok&&l.n?" ok":"")+'"><span class="small">Nível '+(k+1)+'</span><b>'+l.nome+'</b><span class="mono small">'+(l.n===0?"em breve":l.ok?"concluído":Math.round(l.thr*100)+"% de acerto")+'</span></div>').join("");
+  const errs=["a","p","e"].flatMap(k=>a[k]).filter(id=>Q[id]&&d.r[id]&&d.r[id][2]!==1).sort((p,q)=>(d.r[q][1]-d.r[q][0])-(d.r[p][1]-d.r[p][0])).slice(0,3);
+  const dk=domDK(i,M),dr=d.disc&&d.disc[dk];
+  let h='<div class="dmtop"><button class="dmback" type="button" id="dmBackM" aria-label="Voltar ao caminho">‹</button><div><span class="eyebrow">Assunto '+(i+1)+' de '+M.a.length+'</span><h1></h1></div></div>'+
+    '<div class="sheet dmhero"><span class="dmbig" style="background:conic-gradient(var(--money) '+deg+'deg,#E4E8E1 0)"><span><b>'+c.feitas+'/'+c.n+'</b><span class="small">'+c.nome+'</span></span></span><div class="dmmsg"><b>'+(st.cur?(c.feitas>=c.n*.7?"Você está quase lá":"Bora avançar"):"Assunto dominado")+'</b><span class="small">'+msg+'</span>'+(c.feitas?'<span class="mono small ok">acerto atual '+Math.round(c.acc*100)+'%</span>':'')+'</div></div>'+
+    '<div class="dmtiles">'+tiles+'</div>'+
+    (st.cur?'<button type="button" class="dmplay" id="dmPlay">'+DOMI.play.replace(/28/g,"22")+' Rodada de 10 questões</button>':'')+
+    (errs.length?'<div class="sheet dmrev"><span class="eyebrow">Para revisar</span><ul id="dmErr"></ul></div>':'')+
+    '<div class="sheet dmdisc'+(a.d&&st.abre?" on":"")+'"><span class="dmpen">'+DOMI.pen+'</span><span class="dmtx"><b>Discursiva do assunto</b><span class="small">'+(!a.d?"Em breve":!st.abre?"Abre quando você chegar a Profissional":dr?"Feita · "+dr.c.filter(Boolean).length+" de "+dr.c.length+" itens":"8 linhas, com espelho de correção")+'</span></span>'+(a.d&&st.abre?'<button type="button" class="btn" id="dmDisc">'+(dr?"Refazer":"Escrever")+'</button>':DOMI.lock.replace(/22/g,"18"))+'</div>';
+  const v=$("domSubjV");v.innerHTML=h;v.querySelector("h1").textContent=a.n;
+  if(errs.length){const ul=$("dmErr");errs.forEach(id=>{const li=document.createElement("li"),t=document.createElement("span"),n=document.createElement("b");const q=Q[id].t;t.textContent=q.length>70?q.slice(0,68)+"…":q;const e=d.r[id][1]-d.r[id][0];n.textContent="errou "+e+"x";li.appendChild(t);li.appendChild(n);ul.appendChild(li)})}
+  $("dmBackM").onclick=()=>{sfx.click();domOpenMap(DOMV.m)};
+  if($("dmPlay"))$("dmPlay").onclick=()=>{sfx.click();domStart(i)};
+  if($("dmDisc"))$("dmDisc").onclick=()=>{sfx.click();domDisc(i)};
 }
 function domDiscBtn(i,pode,st,d){
   const a=domM().a[i];if(!pode)return"";
@@ -16327,7 +16475,7 @@ function domDiscBtn(i,pode,st,d){
 }
 function domDisc(i){
   const a=domM().a[i],d=domLoad(),r=d.disc&&d.disc[domDK(i)];DOMR={i,m:DOMV.m,disc:true};
-  show("dom");["domCard","domEnd"].forEach(id=>$(id).hidden=true);$("domDisc").hidden=false;
+  show("dom");domView("play");["domCard","domEnd"].forEach(id=>$(id).hidden=true);$("domDisc").hidden=false;
   $("domTitle").textContent=a.n+" · Discursiva";$("domProg").textContent="";$("domBar").style.width="0%";
   $("ddT").textContent=a.d.t;$("ddTxt").value=r?r.t:"";$("ddTxt").disabled=false;$("ddMsg").textContent="";
   $("ddEsp").hidden=true;$("ddShow").hidden=false;ddCount();
@@ -16358,7 +16506,7 @@ function domStart(i){
   const nunca=shuffle(ids.filter(id=>!d.r[id])),erradas=shuffle(ids.filter(id=>d.r[id]&&d.r[id][2]!==1)),certas=ids.filter(id=>d.r[id]&&d.r[id][2]===1).sort((x,y)=>d.r[x][0]-d.r[y][0]);
   const fila=nunca.concat(erradas,certas).slice(0,10);
   DOMR={i,m:DOMV.m,lv:st.cur,fila,pos:0,acertos:0,antes:st};
-  show("dom");domQ();
+  show("dom");domView("play");domQ();
 }
 function domQ(){
   const R=DOMR,id=R.fila[R.pos],qq=Q[id],a=DOMX[R.m].a[R.i];
@@ -16396,9 +16544,9 @@ function domFim(){
   $("domAgain").hidden=!st.cur;
   $("domEnd").hidden=false;
 }
-function domBack(){DOMR=null;show("start");setTab("estudo")}
+function domBack(toStudy){const R=DOMR;DOMR=null;if(!toStudy&&R){DOMV.m=R.m;domOpenSubj(R.i);return}show("start");setTab("estudo")}
 if($("domNext")){$("domNext").onclick=()=>{sfx.click();domNext()};
-  $("domBack").onclick=()=>{sfx.click();domBack()};$("domHome").onclick=()=>{sfx.click();domBack()};
+  $("domBack").onclick=()=>{sfx.click();domBack()};$("domHome").onclick=()=>{sfx.click();const m=DOMR?DOMR.m:DOMV.m;DOMR=null;domOpenMap(m)};
   $("ddTxt").oninput=()=>{ddCount();$("ddMsg").textContent=""};$("ddShow").onclick=()=>{sfx.click();ddShow()};$("ddSave").onclick=()=>{sfx.click();ddSave()};$("ddBack").onclick=()=>{sfx.click();domBack()};
   $("domAgain").onclick=()=>{sfx.click();const i=DOMR?DOMR.i:0;if(DOMR)DOMV.m=DOMR.m;domStart(i)};
   $("domReport").onclick=()=>{const R=DOMR;if(!R)return;const qq=Q[R.fila[R.pos]];if(qq)openReport({origem:"questao",ref:qq.id,trecho:qq.t,what:"Questão do Domínio"})}}
@@ -16407,7 +16555,7 @@ function renderStudyBox(){
   domRender();
   const box=$("studyBox");if(!box)return;
   if(!sb){box.innerHTML='<span class="eyebrow">Módulo de estudo</span><p class="small" style="margin:0">O estudo com cartões está indisponível no momento. Tente de novo mais tarde.</p>';return}
-  box.hidden=false;
+  box.hidden=false;box.classList.remove("hero");
   if(!user){
     box.innerHTML='<span class="eyebrow">Módulo de estudo · exclusivo para quem tem conta</span><h2>Estude com cartões que voltam na hora certa</h2><p class="small" style="margin:0">Você diz se sabe, vê a resposta e marca se acertou. O que você domina aparece cada vez menos; o que erra volta logo. E o jogo avisa quando você tinha certeza, mas errou.</p><div class="row"><button class="btn" type="button" id="stSignup">Criar conta grátis</button><button class="btn ghost" type="button" id="stLogin">Já tenho conta</button></div>';
     $("stSignup").onclick=()=>{sfx.click();openAuth("up")};$("stLogin").onclick=()=>{sfx.click();openAuth("in")};return;
@@ -16419,12 +16567,16 @@ function renderStudyBox(){
   const pct=t.total?Math.round(t.dom/t.total*100):0;
   const av=studyAvail(),pk=studyPicked(),all=pk.length===av.length;
   const subjHtml='<p class="small" style="margin:0">Revisões: <b>todas as matérias</b> · Cartões novos: <b>'+(all?'todas da trilha':pk.length+' de '+av.length+' matérias')+'</b></p>';
-  box.innerHTML='<span class="eyebrow">Módulo de estudo · Trilha '+TRACKS[track].n+'</span>'+
-    (rev+nov?'<h2>Hoje: '+rev+' revis'+(rev===1?'ão':'ões')+' · '+nov+' novo'+(nov===1?'':'s')+' <span class="small">· ~'+min+' min</span></h2>':'<h2>Meta de hoje cumprida ✓</h2>')+
-    (t.recovery?'<p class="small warnline" style="margin:0">Muitas revisões acumuladas: hoje é dia de colocar a revisão em dia. Os cartões novos voltam amanhã.</p>':'')+
-    subjHtml+
+  const tot=rev+nov,stk=curStreak(),fire='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"/></svg>';
+  const seg=(n,c)=>n?'<i style="flex:'+n+';background:'+c+'"></i>':'';
+  box.classList.add("hero");
+  box.innerHTML='<div class="sthead"><span class="eyebrow">Revisão de hoje · Trilha '+TRACKS[track].n+'</span>'+(stk>1?'<span class="stk">'+fire+' '+stk+' dias seguidos</span>':'')+'</div>'+
+    (tot?'<div class="stbig"><b>'+tot+'</b><span>cart'+(tot===1?'ão esperando':'ões esperando')+' você</span></div>':'<div class="stbig"><b>✓</b><span>Meta de hoje cumprida</span></div>')+
+    (tot?'<div class="stseg">'+seg(rev,"#E5677F")+seg(nov,"#E8B04A")+'</div><div class="stleg"><span><i style="background:#E5677F"></i>'+rev+' para rever</span><span><i style="background:#E8B04A"></i>'+nov+' novo'+(nov===1?'':'s')+'</span></div>':'')+
+    (t.recovery?'<p class="small" style="margin:0;color:#F5C9D2">Muitas revisões acumuladas: hoje é dia de colocar a revisão em dia. Os cartões novos voltam amanhã.</p>':'')+
+    '<button class="stgo" type="button" id="stGo">'+(tot?'Revisar agora · uns '+min+' min':'Escolher outras matérias')+'</button>'+
     '<div class="stmini"><span><b>'+t.dom+'</b> dominadas</span><span><b>'+t.emEstudo+'</b> em estudo</span><span class="'+(t.alertas?"warn":"")+'"><b>'+t.alertas+'</b> falsas certezas</span><span><b>'+pct+'%</b> da trilha</span></div>'+
-    '<div class="row"><button class="btn'+(rev+nov?'':' ghost')+'" type="button" id="stGo">'+(rev+nov?'Estudar agora →':'Escolher outras matérias →')+'</button></div>'+'<div class="row"><span class="small">Cartões novos por dia:</span>'+metaBtns+'</div><p class="small" style="margin:0"><button class="linkbtn" type="button" id="stHow">Como funciona o estudo?</button></p>';
+    '<div class="stfoot">'+subjHtml+'<div class="row"><span class="small">Cartões novos por dia:</span>'+metaBtns+'</div><p class="small" style="margin:0"><button class="linkbtn" type="button" id="stHow">Como funciona o estudo?</button></p></div>';
   $("stGo").onclick=()=>{sfx.click();openStudySubj()};
   const hl=$("stHow");if(hl)hl.onclick=()=>{sfx.click();$("ovHowto").hidden=false;$("howGo").focus()};
   box.querySelectorAll("[data-meta]").forEach(b=>b.onclick=async()=>{
@@ -16470,7 +16622,7 @@ function startStudy(){
   const t=studyToday();
   const revs=t.due.map(r=>({q:qById(r.questao_id),novo:false}));
   const novos=pickNew(t.novosRestantes).map(q=>({q,novo:true}));
-  ST.queue=[...revs,...novos];ST.plan={rev:revs.length,novo:novos.length};ST.done={rev:0,novo:0,falsa:0};ST.firstPass=new Set();ST.relearn=0;
+  ST.queue=[...revs,...novos];ST.plan={rev:revs.length,novo:novos.length};ST.done={rev:0,novo:0,falsa:0,ok:0,bad:0};ST.falsas=[];ST.t0=Date.now();ST.firstPass=new Set();ST.relearn=0;
   if(!ST.queue.length){renderStudyBox();return}
   show("study");$("studyEnd").hidden=true;$("studyCard").hidden=false;nextCard();
 }
@@ -16483,6 +16635,7 @@ function nextCard(){
   $("sAskTip").textContent=q.card?({certo_errado:"Certo ou errado? Pense e responda.",lacuna:"Complete a lacuna. Você sabe?",pares:"Explique a diferença. Você sabe?"}[q.tipo]||"Pense na resposta. Você sabe?"):"Pense na resposta. Você sabe?";
   $("sKind").className="eyebrow"+(ST.cur.again?" again":"");
   $("sQ").textContent=q.t;
+  {const pr=ST.rows.get(q.id),tg=ST.cur.again?"Você errou este agora há pouco":pr&&pr.alerta?"Falsa certeza da última vez":pr&&pr.vistas>pr.acertos?"Você já errou este antes":"";$("sTag").textContent=tg;$("sTag").hidden=!tg}
   const ul=$("sOpts");ul.innerHTML="";
   if(needsOptions(q)){shuffle(q.o.map((t,i)=>({t,i}))).forEach(o=>{const li=document.createElement("li");li.textContent=o.t;li.dataset.ok=o.i===0?"1":"";ul.appendChild(li)});ul.hidden=false}else ul.hidden=true;
   $("sAnswer").hidden=true;$("sAsk").hidden=false;$("sGrade").hidden=true;
@@ -16516,6 +16669,9 @@ function reveal(conf,timeout){
   const q=ST.cur.q;$("sCorrect").textContent=q.o[0];$("sExpl").textContent=q.e||"";
   $("sAnswer").hidden=false;$("sAsk").hidden=true;$("sGrade").hidden=false;
   $("sOpts").querySelectorAll("li").forEach(li=>{if(li.dataset.ok)li.classList.add("ok")});
+  {const pr=ST.rows.get(q.id),cx=pr?pr.caixa:1,first=!ST.firstPass.has(q.id),dd=n=>n<=1?"amanhã":"em "+n+" dias";
+   const okd=conf?INTERVAL[ST.cur.novo?2:Math.min(6,cx+1)]:INTERVAL[Math.max(1,cx)];
+   $("sOkSub").textContent=first?"volta "+dd(okd):"sai da sessão";$("sBadSub").textContent="volta ainda nesta sessão"}
   $("sGradeTip").textContent=timeout?"O tempo acabou e contou como \"não sei\". Mesmo assim, a resposta que você pensou estava certa?":conf?"Você disse que sabia. Acertou de verdade?":"Você disse que não sabia. Mesmo assim, acertou?";
 }
 function grade(ok){
@@ -16528,7 +16684,8 @@ function grade(ok){
   if(first){
     if(ok&&sabia){r.caixa=c.novo?2:Math.min(6,r.caixa+1);if(!c.novo)r.alerta=false}
     else if(ok&&!sabia){r.caixa=Math.max(1,r.caixa)}
-    else{r.caixa=1;if(sabia){r.alerta=true;r.falsas_certezas++;ST.done.falsa++}}
+    else{r.caixa=1;if(sabia){r.alerta=true;r.falsas_certezas++;ST.done.falsa++;(ST.falsas=ST.falsas||[]).push(q.t)}}
+    if(ok)ST.done.ok=(ST.done.ok||0)+1;else ST.done.bad=(ST.done.bad||0)+1;
     r.vence=addDays(INTERVAL[r.caixa]);
     if(c.novo)ST.done.novo++;else ST.done.rev++;
   }
@@ -16558,12 +16715,21 @@ async function flushStudy(){
 }
 function finishStudy(){
   flushStudy();
-  const d=ST.done,t=studyToday(),cumprida=!t.due.length&&!t.novosRestantes;
+  const d=ST.done,t=studyToday(),cumprida=!t.due.length&&!t.novosRestantes,n=d.rev+d.novo,mins=Math.max(1,Math.round((Date.now()-(ST.t0||Date.now()))/60000));
   if(cumprida){bumpStreak()}
   $("studyCard").hidden=true;$("studyEnd").hidden=false;
-  $("seTitle").textContent=cumprida?"Meta de hoje cumprida!":"Sessão concluída";
-  $("seStats").innerHTML='<div class="stat"><b>'+d.rev+'</b><span>revisões</span></div><div class="stat"><b>'+d.novo+'</b><span>cartões novos</span></div><div class="stat"><b>'+d.falsa+'</b><span>falsas certezas</span></div><div class="stat"><b>'+t.dom+'</b><span>dominadas na trilha</span></div>';
-  $("seMsg").textContent=(d.falsa?"Atenção às falsas certezas: são os pontos em que você erraria na prova achando que acertou. Elas voltam amanhã. ":"")+(cumprida?"Sua sequência de dias foi mantida.":"");
+  $("seKick").textContent=cumprida?"Meta de hoje cumprida":"Sessão concluída";
+  $("seTitle").textContent=n?n+" cart"+(n===1?"ão":"ões")+" em "+mins+" minuto"+(mins===1?"":"s"):"Nada para revisar agora";
+  const stk=curStreak();
+  $("seStats").innerHTML='<div><b class="ok">'+(d.ok||0)+'</b><span>acertos</span></div><div><b class="bad">'+(d.bad||0)+'</b><span>errados</span></div><div><b>'+(stk>1?stk:t.dom)+'</b><span>'+(stk>1?"dias seguidos":"dominadas")+'</span></div>';
+  const fs=ST.falsas||[],al=$("seAlert");al.hidden=!fs.length;
+  if(fs.length){al.innerHTML='<b></b><span>Esses são os erros mais perigosos na prova. Eles voltam amanhã, logo no começo.</span><ul></ul>';al.querySelector("b").textContent="Atenção: você tinha certeza e errou "+fs.length;const ul=al.querySelector("ul");fs.slice(0,5).forEach(x=>{const li=document.createElement("li");li.textContent=x.length>90?x.slice(0,88)+"…":x;ul.appendChild(li)})}
+  const wd=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"],cal=[];
+  for(let k=0;k<7;k++){const dt=new Date();dt.setDate(dt.getDate()+k);const key=dayKey(dt);let c=0;ST.rows.forEach(r=>{if(k===0?r.vence<=key:r.vence===key)c++});cal.push({l:k===0?"Hoje":wd[dt.getDay()],c})}
+  const mx=Math.max(1,...cal.map(x=>x.c));
+  $("seCal").innerHTML=cal.map((x,k)=>'<div><span class="v">'+x.c+'</span><i style="height:'+Math.max(4,Math.round(x.c/mx*64))+'px'+(k===0?';background:var(--money)':'')+'"></i><span>'+x.l+'</span></div>').join("");
+  $("seMsg").textContent=cumprida?"Sua sequência de dias foi mantida.":"";
+  const dv=typeof domVisible==="function"&&domVisible();$("seDom").hidden=!dv;
   if(cumprida){sfx.win();}
   renderStudyProgress();
 }
@@ -16572,8 +16738,9 @@ $("sKnow").onclick=()=>reveal(true);
 $("sDont").onclick=()=>reveal(false);
 $("sOk").onclick=()=>grade(true);
 $("sBad").onclick=()=>grade(false);
-$("sBack").onclick=()=>{sfx.click();leaveStudy()};
-$("seHome").onclick=()=>{sfx.click();leaveStudy()};
+$("sBack").onclick=()=>{sfx.click();leaveStudy();setTab("estudo")};
+$("seHome").onclick=()=>{sfx.click();leaveStudy();setTab("estudo")};
+$("seDom").onclick=()=>{sfx.click();stopSTimer();flushStudy();domOpenMap(DOMV.m)};
 document.addEventListener("keydown",e=>{
   if($("study").hidden||$("studyCard").hidden||!$("ovReport").hidden)return;
   if(ST.phase==="ask"){if(e.key==="1"){e.preventDefault();reveal(true)}else if(e.key==="2"){e.preventDefault();reveal(false)}}
