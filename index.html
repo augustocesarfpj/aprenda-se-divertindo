@@ -275,6 +275,9 @@ h1 em{font-style:normal;color:var(--money)}
 .staba button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .staba button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .stnew{position:absolute;top:8px;right:10px;width:9px;height:9px;border-radius:50%;background:#E5677F}
+.dmlock{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.dmlock .btn{grid-column:1/-1}
+.dmlockic{width:44px;height:44px;border-radius:50%;background:var(--lockbg);color:var(--muted);display:flex;align-items:center;justify-content:center}
+.dmcard.lockd .dmring{color:var(--muted)}
 .dmhead{display:flex;justify-content:space-between;align-items:baseline}.dmhead h2{margin:0;font:800 1.3rem/1.1 var(--f-display)}
 .dmcard{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
 .dmcard:hover{border-color:var(--ink)}
@@ -962,6 +965,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
     <ul class="small pmlist">
       <li><b>Provas ilimitadas</b> em todas as trilhas (grátis: <span data-lim="provas">5</span> por dia)</li>
       <li><b>Estudo ilimitado</b> com os cartões (grátis: <span data-lim="cartoes">5</span> por dia)</li>
+      <li><b>Domínio por matéria</b>: Administrativo, Constitucional, Penal e Processo Penal, com níveis e discursivas</li>
       <li>Ranking, disputas e Sábado do Saque continuam liberados para todos</li>
     </ul>
     <div id="pmBody" style="display:grid;gap:10px"></div>
@@ -16175,6 +16179,7 @@ async function plLoad(){
     if(typeof r.cobranca==="boolean")PREMIUM.cobranca=r.cobranca;PL.loaded=true;if(PL.pendente&&GWS.includes(PL.pendente.gateway)&&!PB.checked){PB.checked=true;PB.gw=PL.pendente.gateway;pbCheck()}}
   catch(e){}
   renderPlan();if(typeof renderSimBoxNow==="function"&&SIM.info[track])renderSimBoxNow();
+  if(typeof domRender==="function")domRender();
 }
 /* Pix copia e cola (padrão EMV do Banco Central) */
 function pixTLV(id,v){return id+String(v.length).padStart(2,"0")+v}
@@ -16865,7 +16870,9 @@ async function domSync(){
   }catch(e){DOMS.uid=null}
   finally{DOMS.busy=false}
 }
-function domVisible(){let t=false;try{t=localStorage.getItem("gm-dom-teste")==="1"}catch(e){}return t||DOMV.admin}
+function domVisible(){return true}
+var DOMWHY="O Domínio é exclusivo do Premium: trilhas por matéria com 10 assuntos, níveis Amador, Profissional e Expert e questão discursiva com espelho de correção.";
+function domPode(){if(DOMV.admin)return true;if(!user||!PL.loaded||!PL.premium)return false;try{return !plVenceu()}catch(e){return true}}
 function domBucket(d,ids,thr){
   const n=ids.length;let feitas=0,certas=0;
   ids.forEach(id=>{const r=d.r[id];if(r){feitas++;if(r[2]===1)certas++}});
@@ -16902,24 +16909,27 @@ function domRender(){
     sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){DOMV.admin=true;domRender()}}).catch(()=>{})}
   if(!user&&DOMV.uid){DOMV.uid=null;DOMV.admin=false}
   if(!domVisible()){box.hidden=true;stAplica(false);return}
-  stAplica(true);if(user&&sb&&!(DOMS.uid===user.id&&DOMS.ok))domSync();
+  stAplica(true);const pode=domPode();if(pode&&user&&sb&&!(DOMS.uid===user.id&&DOMS.ok))domSync();
   const d=domLoad();
-  let h='<div class="dmhead"><span class="small">Em teste, só você vê</span></div>';
+  let h=pode?'':'<div class="dmlock"><span class="dmlockic" aria-hidden="true">'+DOMI.lock+'</span><div class="dmmsg"><b>Domínio é exclusivo do Premium</b><span class="small">Trilhas por matéria com 10 assuntos, níveis Amador, Profissional e Expert e uma questão discursiva com espelho de correção em cada assunto.</span></div><button class="btn money" type="button" id="dmPrem">Conhecer o Premium</button></div>';
   DOMX.forEach((M,k)=>{
     const sc=domScan(M,d),ab=sc.filter(x=>x.st.abre).length,cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
     const deg=Math.round(ab/M.a.length*360);
     const agora=cur?("Agora: "+cur.a.n+(cur.st.cur?" · "+cur.st.cur.nome:"")):"Tudo concluído";
     h+='<button type="button" class="dmcard" data-domm="'+k+'"><span class="dmring" style="background:conic-gradient(var(--money) '+deg+'deg,var(--money-soft) 0)"><span>'+ab+'/'+M.a.length+'</span></span><span class="dmtx"><b>'+M.n+'</b><span class="small"></span></span><span class="dmgo" aria-hidden="true">›</span></button>';
   });
-  h+='<p class="small" style="margin:0">'+(user?(DOMS.ok&&DOMS.uid===user.id?"Seu progresso fica salvo na sua conta.":"Sincronizando seu progresso com a conta…"):"Seu progresso fica salvo só neste aparelho. Entre na sua conta para não perder nada.")+'</p>';
+  if(pode)h+='<p class="small" style="margin:0">'+(user?(DOMS.ok&&DOMS.uid===user.id?"Seu progresso fica salvo na sua conta.":"Sincronizando seu progresso com a conta…"):"Seu progresso fica salvo só neste aparelho. Entre na sua conta para não perder nada.")+'</p>';
   box.innerHTML=h;
   box.querySelectorAll(".dmcard").forEach((b,k)=>{const M=DOMX[k],sc=domScan(M,d),cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
+    if(!pode){b.classList.add("lockd");b.querySelector(".dmring").innerHTML=DOMI.lock;b.querySelector(".dmring").style.background="var(--lockbg)";b.querySelector(".dmtx .small").textContent="10 assuntos · 600 questões · 10 discursivas";b.onclick=()=>{sfx.click();openPremium(DOMWHY)};return}
     b.querySelector(".dmtx .small").textContent=cur?("Agora: "+cur.a.n+(cur.st.cur?" · "+cur.st.cur.nome:"")):"Tudo concluído";
     b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)}});
+  if($("dmPrem"))$("dmPrem").onclick=()=>{sfx.click();openPremium(DOMWHY)};
 }
 function domView(v){$("domMapV").hidden=v!=="map";$("domSubjV").hidden=v!=="subj";$("domPlay").hidden=v!=="play";window.scrollTo(0,0)}
 var DOMX_OFF=[.12,.86,.16,.82,.1,.88,.18,.84,.14,.9,.12,.8];
 function domOpenMap(m){
+  if(!domPode()){openPremium(DOMWHY);return}
   if(DOMX[m]){DOMV.m=m;try{localStorage.setItem("gm-dom-m",m)}catch(e){}}
   DOMR=null;show("dom");domView("map");
   const M=domM(),d=domLoad(),sc=domScan(M,d),ab=sc.filter(x=>x.st.abre).length;
@@ -17243,7 +17253,7 @@ function finishStudy(){
   const mx=Math.max(1,...cal.map(x=>x.c));
   $("seCal").innerHTML=cal.map((x,k)=>'<div><span class="v">'+x.c+'</span><i style="height:'+Math.max(4,Math.round(x.c/mx*64))+'px'+(k===0?';background:var(--money)':'')+'"></i><span>'+x.l+'</span></div>').join("");
   $("seMsg").textContent=cumprida?"Sua sequência de dias foi mantida.":"";
-  const dv=typeof domVisible==="function"&&domVisible();$("seDom").hidden=!dv;
+  const dv=typeof domPode==="function"&&domPode();$("seDom").hidden=!dv;
   if(cumprida){sfx.win();}
   renderStudyProgress();
 }
