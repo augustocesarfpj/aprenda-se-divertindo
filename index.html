@@ -15997,8 +15997,42 @@ var DOM_LV=[["a","Amador",.6],["p","Profissional",.7],["e","Expert",.8]];
 var DOM_K="gm-dom";
 var DOMR=null;
 try{if(/[?&]dominio=1/.test(location.search))localStorage.setItem("gm-dom-teste","1");if(/[?&]dominio=0/.test(location.search))localStorage.removeItem("gm-dom-teste")}catch(e){}
-function domLoad(){try{const d=JSON.parse(localStorage.getItem(DOM_K));if(d&&d.r)return d}catch(e){}return{v:1,r:{}}}
-function domSave(d){try{localStorage.setItem(DOM_K,JSON.stringify(d))}catch(e){}}
+function domKey(){return user&&user.id?DOM_K+":"+user.id:DOM_K}
+function domLoadK(k){try{const d=JSON.parse(localStorage.getItem(k));if(d&&d.r)return d}catch(e){}return{v:1,r:{}}}
+function domLoad(){return domLoadK(domKey())}
+function domSave(d){try{localStorage.setItem(domKey(),JSON.stringify(d))}catch(e){}if(user&&sb)domPush()}
+var DOMS={uid:null,ok:false,busy:false,t:null};
+function domMerge(a,b){
+  const o={v:1,r:Object.assign({},a.r||{}),disc:Object.assign({},a.disc||{})};
+  Object.entries(b.r||{}).forEach(([k,x])=>{const y=o.r[k];if(!y||(x[1]||0)>(y[1]||0))o.r[k]=x});
+  Object.entries(b.disc||{}).forEach(([k,x])=>{const y=o.disc[k];if(!y||String(x.em||"")>String(y.em||""))o.disc[k]=x});
+  return o;
+}
+function domPush(){
+  if(!user||!sb)return;const uid=user.id;try{localStorage.setItem("gm-dom-pend:"+uid,"1")}catch(e){}
+  clearTimeout(DOMS.t);DOMS.t=setTimeout(async()=>{
+    if(!user||user.id!==uid||!DOMS.ok)return;
+    try{const {error}=await sb.rpc("dominio_salvar",{p_dados:domLoadK(DOM_K+":"+uid)});if(error)throw error;try{localStorage.removeItem("gm-dom-pend:"+uid)}catch(e){}}
+    catch(e){}
+  },1500);
+}
+async function domSync(){
+  if(!user||!sb||DOMS.busy)return;const uid=user.id;if(DOMS.uid===uid&&DOMS.ok)return;
+  DOMS.busy=true;DOMS.uid=uid;DOMS.ok=false;
+  try{
+    const {data,error}=await sb.rpc("dominio_carregar");if(error)throw error;
+    if(!user||user.id!==uid)return;
+    let loc=domLoadK(DOM_K+":"+uid);const anon=domLoadK(DOM_K);
+    if(Object.keys(anon.r).length||Object.keys(anon.disc||{}).length){loc=domMerge(loc,anon);try{localStorage.removeItem(DOM_K)}catch(e){}}
+    const rem=data&&typeof data==="object"?data:{};const m=domMerge(rem,loc);
+    try{localStorage.setItem(DOM_K+":"+uid,JSON.stringify(m))}catch(e){}
+    DOMS.ok=true;
+    const pend=(()=>{try{return localStorage.getItem("gm-dom-pend:"+uid)==="1"}catch(e){return false}})();
+    if(pend||JSON.stringify(m)!==JSON.stringify(domMerge(rem,{})))domPush();
+    domRender();
+  }catch(e){DOMS.uid=null}
+  finally{DOMS.busy=false}
+}
 function domVisible(){let t=false;try{t=localStorage.getItem("gm-dom-teste")==="1"}catch(e){}return t||DOMV.admin}
 function domBucket(d,ids,thr){
   const n=ids.length;let feitas=0,certas=0;
@@ -16017,7 +16051,7 @@ function domRender(){
     sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){DOMV.admin=true;domRender()}}).catch(()=>{})}
   if(!user&&DOMV.uid){DOMV.uid=null;DOMV.admin=false}
   if(!domVisible()){box.hidden=true;return}
-  box.hidden=false;
+  box.hidden=false;if(user&&sb&&!(DOMS.uid===user.id&&DOMS.ok))domSync();
   const d=domLoad();let aberto=true,feitos=0;
   let h='<div class="row" style="justify-content:space-between"><span class="eyebrow">Domínio · em teste, só você vê</span><span class="small mono" id="domCount"></span></div><h2>'+DOMA.n+'</h2><p class="small" style="margin:0">Os assuntos abrem um de cada vez. Chegue a Profissional para abrir o próximo. A discursiva abre junto com o próximo assunto. Expert e a discursiva completam o troféu 🏆.</p><ol class="dompath">';
   DOMA.a.forEach((a,i)=>{
@@ -16031,7 +16065,7 @@ function domRender(){
     h+='<span class="domlv">'+st.lv.map(l=>'<i class="'+(l.n===0?"vazio":l.ok?"on":(st.cur&&st.cur.k===l.k&&pode?"now":""))+'" title="'+(l.n===0?"Em breve":l.feitas+"/"+l.n)+'">'+l.nome+(l.n===0?" · em breve":"")+'</i>').join("")+'</span></span></button>'+domDiscBtn(i,pode,st,d)+'</li>';
     if(!st.abre)aberto=false;
   });
-  h+='</ol><p class="small" style="margin:0">Seu progresso fica salvo neste aparelho.</p>';
+  h+='</ol><p class="small" style="margin:0">'+(user?(DOMS.ok&&DOMS.uid===user.id?"Seu progresso fica salvo na sua conta.":"Sincronizando seu progresso com a conta…"):"Seu progresso fica salvo só neste aparelho. Entre na sua conta para não perder nada.")+'</p>';
   box.innerHTML=h;$("domCount").textContent=feitos+" de "+DOMA.a.length;
   box.querySelectorAll(".dombtn").forEach(b=>b.onclick=()=>{sfx.click();domStart(+b.dataset.dom)});
   box.querySelectorAll(".domdisc").forEach(b=>b.onclick=()=>{sfx.click();domDisc(+b.dataset.disc)});
