@@ -230,6 +230,25 @@ h1 em{font-style:normal;color:var(--money)}
 #authMsg.err,#delMsg.err,#rpMsg.err{color:var(--dropout)}
 /* estudo */
 .studybox{border-color:var(--money)}
+.dombox{border-color:var(--ink)}
+.dompath{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.domnode{position:relative;padding-left:0}
+.domnode:not(:last-child)::after{content:"";position:absolute;left:27px;top:56px;bottom:-4px;width:2px;background:var(--line)}
+.domnode:nth-child(even) .dombtn{margin-left:28px}
+.dombtn{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start;width:100%;text-align:left;background:none;border:0;padding:6px 0 14px;font:inherit;color:var(--ink);cursor:pointer}
+.dombtn:disabled{cursor:default}
+.domico{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;border:2px solid var(--line);background:var(--sheet);position:relative;z-index:1}
+.domnode.cur .domico{border-color:var(--ink);background:var(--ink);color:var(--sheet)}
+.domnode.pro .domico,.domnode.done .domico{border-color:var(--money);background:var(--money-soft);color:var(--money)}
+.domnode.lock .domico{border-style:dashed;opacity:.6}
+.domnode.lock .domtxt{opacity:.6}
+.domtxt{display:grid;gap:3px;padding-top:4px}
+.domlv{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.domlv i{font-style:normal;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted)}
+.domlv i.on{border-color:var(--money);background:var(--money-soft);color:var(--money)}
+.domlv i.now{border-color:var(--ink);color:var(--ink)}
+.domlv i.vazio{border-style:dashed;opacity:.7}
+.domfb{display:grid;gap:10px;margin-top:14px}
 .stmini{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted)}
 .stmini b{color:var(--ink);font-family:var(--f-mono)}
 .stmini .warn b,.warnline{color:var(--dropout)}
@@ -463,6 +482,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <div class="chips" id="stTracks" role="group" aria-label="Trilha do estudo"></div>
     </div>
     <div class="sheet daily studybox" id="studyBox"></div>
+    <div class="sheet daily dombox" id="domBox" hidden></div>
   </div>
 
   <div class="pane tab-ranking">
@@ -634,6 +654,35 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <div class="stats" id="seStats"></div>
       <p class="small" id="seMsg" style="margin:0"></p>
       <div class="row"><button class="btn" type="button" id="seHome">Voltar à capa</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- DOMÍNIO (teste) -->
+<section id="dom" hidden>
+  <div class="studywrap">
+    <div class="row" style="justify-content:space-between">
+      <button class="iconbtn" type="button" id="domBack">← Voltar ao caminho</button>
+      <span class="small mono" id="domProg"></span>
+    </div>
+    <div class="sbar"><i id="domBar"></i></div>
+    <span class="eyebrow" id="domTitle"></span>
+    <div class="sheet qcard" id="domCard">
+      <p class="qtext" id="domQText"></p>
+      <div class="answers" id="domOpts"></div>
+      <div id="domFb" class="domfb" hidden>
+        <span class="verdict" id="domVerdict"></span>
+        <p class="small" style="margin:0" id="domRight"></p>
+        <p class="expl" id="domExpl"></p>
+        <button class="rptlink" type="button" id="domReport">⚑ Reportar erro nesta questão</button>
+        <div class="row"><button class="btn" type="button" id="domNext">Próxima questão</button></div>
+      </div>
+    </div>
+    <div class="sheet panel" id="domEnd" hidden>
+      <span class="eyebrow">Fim da rodada</span>
+      <h2 id="domEndTitle"></h2>
+      <p class="small" id="domEndMsg" style="margin:0"></p>
+      <div class="row"><button class="btn money" type="button" id="domAgain">Próxima rodada</button><button class="btn ghost" type="button" id="domHome">Voltar ao caminho</button></div>
     </div>
   </div>
 </section>
@@ -14735,7 +14784,7 @@ function renderReview(){
 $("btnAgain").onclick=()=>{sfx.click();newGame()};
 $("btnHome").onclick=()=>{renderStart();show("start")};
 
-function show(id){if(id!=="sim"&&typeof simStopClock==="function")simStopClock();["start","game","end","study","sim"].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
+function show(id){if(id!=="sim"&&typeof simStopClock==="function")simStopClock();["start","game","end","study","sim","dom"].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
 let homeTab="jogo";try{const t=localStorage.getItem("gm-tab");if(["jogo","estudo","ranking","conta"].includes(t))homeTab=t}catch(e){}
 function setTab(t){
   homeTab=t;try{localStorage.setItem("gm-tab",t)}catch(e){}
@@ -15623,7 +15672,102 @@ function pickNew(n){
   }
   return out;
 }
+/* ================= DOMÍNIO (teste, escondido) ================= */
+var DOMA={"n":"Direito Administrativo","a":[{"n":"Princípios da administração","a":[10448,2265,6499,6697,9947,7476,2270,2065,6064,5882,10613,10611,7784,7787,6065,11219,2063,2155,2014,7785],"p":[226,10818,5598],"e":[7804,11384,11385]},{"n":"Organização administrativa","a":[2537,10624,2129,2272,2064,2183,2649,2267,11374,7790,7788,2271,11371,5881,997,11372,11084,2650,1090,2268],"p":[10245,10243,5596,48,2798,10244,5599,477,5923,478,5600,116,352],"e":[182,356]},{"n":"Agentes públicos","a":[10619,6599,2040,10030,5801,8820,6700,6110,1392,1391,11214,7312,11218,6420,11216,2273,1394,1393,992,10032],"p":[554,231,8829,5506,553,1294,404,47,230,232,10832,5597,8832,7800,10130,5810,8834,408,1292,7797],"e":[6597,11386,10354,410,7631,181,411,11383,555,10833,8839,10992,8841,234,7497,6505,236,8840,10353,6598]},{"n":"Poderes administrativos","a":[5703,6600,9950,5500,3109,7479,9952,5803,7481,10822,7794,10821,10497,2540,5879,11085,7480,9951,7792,11373],"p":[5878,7492,6501,5498,7795,2852,5505,114,115,3228,10828,5811,5503,5877,5507,13,5605,6701,3110],"e":[7808,6601,7494]},{"n":"Atos administrativos","a":[10625,2656,5497,2184,1097,1094,10029,7485,2039,5805,5707,2850,10499,10819,994,5806,7486,7483,10026,10628],"p":[7487,550,7491,6702,6003,2851,10246,3136,11,5880,10823,5502,10990,7606,6503,11088,1198,7490,11089,354],"e":[10357,179,83,180]},{"n":"Licitações e contratos","a":[10618,1096,11367,1095,996,2905,1397,6066,995,11217,2652,2105],"p":[10242,11382,1297,480,2748,11378,5604,2753,3229,5504,481,145,10834,2906,6419,11090,46,1298],"e":[7809,483,6418,82,482,235,1601,1602]},{"n":"Serviços públicos","a":[],"p":[1296,476,11380,10991],"e":[1605,1604,1606]},{"n":"Responsabilidade civil do Estado","a":[10622,5499,7482],"p":[14,1295,5603,7802,10126,2754],"e":[10829,7803,7496,237,10350,1598,10351]},{"n":"Improbidade administrativa","a":[10627],"p":[1290,5808,5602,7489,5809,45,2752,1291,10127,10128],"e":[6421,10352,7805,84]},{"n":"Controle e processo administrativo","a":[7793,1395,998,5706],"p":[148,8836,1192,1191,8835,479,1190,7796,2904],"e":[10825,11092,10358,7495,8837,80,1600,357,358,81,6504,8838,1599]}]};
+var DOMV={uid:null,admin:false};
+var DOM_LV=[["a","Amador",.6],["p","Profissional",.7],["e","Expert",.8]];
+var DOM_K="gm-dom";
+var DOMR=null;
+try{if(/[?&]dominio=1/.test(location.search))localStorage.setItem("gm-dom-teste","1");if(/[?&]dominio=0/.test(location.search))localStorage.removeItem("gm-dom-teste")}catch(e){}
+function domLoad(){try{const d=JSON.parse(localStorage.getItem(DOM_K));if(d&&d.r)return d}catch(e){}return{v:1,r:{}}}
+function domSave(d){try{localStorage.setItem(DOM_K,JSON.stringify(d))}catch(e){}}
+function domVisible(){let t=false;try{t=localStorage.getItem("gm-dom-teste")==="1"}catch(e){}return t||DOMV.admin}
+function domBucket(d,ids,thr){
+  const n=ids.length;let feitas=0,certas=0;
+  ids.forEach(id=>{const r=d.r[id];if(r){feitas++;if(r[2]===1)certas++}});
+  return{n,feitas,certas,acc:feitas?certas/feitas:0,ok:n===0||(feitas===n&&certas/n>=thr)};
+}
+function domState(d,a){
+  const lv=DOM_LV.map(([k,nome,thr])=>Object.assign({k,nome,thr},domBucket(d,a[k],thr)));
+  const cur=lv.find(l=>!l.ok&&l.n>0)||null;
+  const total=lv.reduce((s,l)=>s+l.n,0),feitas=lv.reduce((s,l)=>s+l.feitas,0);
+  return{lv,cur,total,feitas,abre:lv[0].ok&&lv[1].ok,completo:lv.every(l=>l.ok)};
+}
+function domRender(){
+  const box=$("domBox");if(!box||typeof DOMA==="undefined")return;
+  if(user&&sb&&DOMV.uid!==user.id){DOMV.uid=user.id;DOMV.admin=false;const uid=user.id;
+    sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){DOMV.admin=true;domRender()}}).catch(()=>{})}
+  if(!user&&DOMV.uid){DOMV.uid=null;DOMV.admin=false}
+  if(!domVisible()){box.hidden=true;return}
+  box.hidden=false;
+  const d=domLoad();let aberto=true,feitos=0;
+  let h='<div class="row" style="justify-content:space-between"><span class="eyebrow">Domínio · em teste, só você vê</span><span class="small mono" id="domCount"></span></div><h2>'+DOMA.n+'</h2><p class="small" style="margin:0">Os assuntos abrem um de cada vez. Chegue a Profissional para abrir o próximo. Expert e a discursiva ficam como troféu.</p><ol class="dompath">';
+  DOMA.a.forEach((a,i)=>{
+    const st=domState(d,a),pode=aberto;if(st.abre)feitos++;
+    const cls=!pode?"lock":st.completo?"done":st.abre?"pro":"cur";
+    const ico=!pode?"🔒":st.completo?"🏆":st.abre?"✓":"▶";
+    h+='<li class="domnode '+cls+'"><button type="button" class="dombtn" data-dom="'+i+'"'+(pode&&st.cur?'':' disabled')+'><span class="domico" aria-hidden="true">'+ico+'</span><span class="domtxt"><b>'+(i+1)+'. '+a.n+'</b>';
+    if(pode)h+='<span class="small">'+st.feitas+' de '+st.total+' questões'+(st.cur?' · agora: '+st.cur.nome:' · tudo feito')+'</span>';
+    else h+='<span class="small">Abre quando você chegar a Profissional no assunto anterior</span>';
+    h+='<span class="domlv">'+st.lv.map(l=>'<i class="'+(l.n===0?"vazio":l.ok?"on":(st.cur&&st.cur.k===l.k&&pode?"now":""))+'" title="'+(l.n===0?"Em breve":l.feitas+"/"+l.n)+'">'+l.nome+(l.n===0?" · em breve":"")+'</i>').join("")+'<i class="vazio">Discursiva · em breve</i></span></span></button></li>';
+    if(!st.abre)aberto=false;
+  });
+  h+='</ol><p class="small" style="margin:0">Seu progresso fica salvo neste aparelho.</p>';
+  box.innerHTML=h;$("domCount").textContent=feitos+" de "+DOMA.a.length;
+  box.querySelectorAll(".dombtn").forEach(b=>b.onclick=()=>{sfx.click();domStart(+b.dataset.dom)});
+}
+function domStart(i){
+  const a=DOMA.a[i],d=domLoad(),st=domState(d,a);if(!st.cur)return;
+  const ids=a[st.cur.k].filter(id=>Q[id]);
+  const nunca=shuffle(ids.filter(id=>!d.r[id])),erradas=shuffle(ids.filter(id=>d.r[id]&&d.r[id][2]!==1)),certas=ids.filter(id=>d.r[id]&&d.r[id][2]===1).sort((x,y)=>d.r[x][0]-d.r[y][0]);
+  const fila=nunca.concat(erradas,certas).slice(0,10);
+  DOMR={i,lv:st.cur,fila,pos:0,acertos:0,antes:st};
+  show("dom");domQ();
+}
+function domQ(){
+  const R=DOMR,id=R.fila[R.pos],qq=Q[id],a=DOMA.a[R.i];
+  $("domTitle").textContent=a.n+" · "+R.lv.nome;
+  $("domProg").textContent=(R.pos+1)+" / "+R.fila.length;
+  $("domBar").style.width=(R.pos/R.fila.length*100)+"%";
+  $("domQText").textContent=qq.t;$("domFb").hidden=true;$("domEnd").hidden=true;$("domCard").hidden=false;
+  const order=shuffle(qq.o.map((_,k)=>k)),box=$("domOpts");box.innerHTML="";
+  order.forEach((oi,pos)=>{const b=document.createElement("button");b.type="button";b.className="ans";
+    b.innerHTML='<span class="bub">'+"ABCD"[pos]+'</span><span class="txt"></span>';b.querySelector(".txt").textContent=qq.o[oi];
+    b.onclick=()=>domAnswer(oi,b);box.appendChild(b)});
+}
+function domAnswer(oi,btn){
+  const R=DOMR,id=R.fila[R.pos],qq=Q[id],ok=oi===0,d=domLoad();
+  const r=d.r[id]||[0,0,0];r[1]++;if(ok){r[0]++;R.acertos++}r[2]=ok?1:0;d.r[id]=r;domSave(d);
+  $("domOpts").querySelectorAll(".ans").forEach(b=>{b.disabled=true});
+  btn.classList.add(ok?"right":"wrong");
+  if(!ok){[...$("domOpts").children].forEach(b=>{if(b.querySelector(".txt").textContent===qq.o[0])b.classList.add("right")})}
+  try{ok?sfx.right():sfx.wrong()}catch(e){}
+  $("domVerdict").textContent=ok?"Acertou":"Errou";$("domVerdict").className="verdict "+(ok?"ok":"bad");
+  $("domRight").textContent="Resposta: "+qq.o[0];$("domExpl").textContent=qq.e||"";
+  $("domNext").textContent=R.pos+1<R.fila.length?"Próxima questão":"Ver resultado";
+  $("domFb").hidden=false;$("domNext").focus();
+}
+function domNext(){const R=DOMR;if(!R)return;R.pos++;if(R.pos<R.fila.length)domQ();else domFim()}
+function domFim(){
+  const R=DOMR,a=DOMA.a[R.i],st=domState(domLoad(),a),lv=st.lv.find(l=>l.k===R.lv.k);
+  $("domCard").hidden=true;$("domFb").hidden=true;$("domBar").style.width="100%";
+  let msg;
+  if(lv.ok&&!R.antes.lv.find(l=>l.k===R.lv.k).ok)msg="Você chegou ao nível "+lv.nome+" em "+a.n+"!"+(R.lv.k==="p"&&R.i+1<DOMA.a.length?" O próximo assunto, "+DOMA.a[R.i+1].n+", foi aberto.":"");
+  else if(lv.feitas<lv.n)msg="Faltam "+(lv.n-lv.feitas)+" questões deste nível. Continue para chegar a "+lv.nome+".";
+  else msg="Para chegar a "+lv.nome+" você precisa de "+Math.round(lv.thr*100)+"% de acerto neste nível; está com "+Math.round(lv.acc*100)+"%. As que você errou voltam na próxima rodada.";
+  $("domEndTitle").textContent=R.acertos+" de "+R.fila.length+" certas";
+  $("domEndMsg").textContent=msg;
+  $("domAgain").hidden=!st.cur;
+  $("domEnd").hidden=false;
+}
+function domBack(){DOMR=null;show("start");setTab("estudo")}
+if($("domNext")){$("domNext").onclick=()=>{sfx.click();domNext()};
+  $("domBack").onclick=()=>{sfx.click();domBack()};$("domHome").onclick=()=>{sfx.click();domBack()};
+  $("domAgain").onclick=()=>{sfx.click();const i=DOMR?DOMR.i:0;domStart(i)};
+  $("domReport").onclick=()=>{const R=DOMR;if(!R)return;const qq=Q[R.fila[R.pos]];if(qq)openReport({origem:"questao",ref:qq.id,trecho:qq.t,what:"Questão do Domínio"})}}
+
 function renderStudyBox(){
+  domRender();
   const box=$("studyBox");if(!box)return;
   if(!sb){box.innerHTML='<span class="eyebrow">Módulo de estudo</span><p class="small" style="margin:0">O estudo com cartões está indisponível no momento. Tente de novo mais tarde.</p>';return}
   box.hidden=false;
