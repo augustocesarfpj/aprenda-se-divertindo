@@ -109,10 +109,10 @@ async function start(){
   shell();load();
 }
 function shell(){
-  const tabs=[["geral","Visão geral"],["retencao","Retenção"],["jogadores","Jogadores"],["conteudo","Conteúdo"],["questoes","Questões"],["simulados","Simulados"],["erros","Erros reportados"],["rankings","Rankings"],["pagamentos","Pagamentos"],["assinantes","Assinantes"],["indicacoes","Indicações"],["config","Configurações"]];
+  const tabs=[["geral","Visão geral"],["retencao","Retenção"],["jogadores","Jogadores"],["conteudo","Conteúdo"],["questoes","Questões"],["dominio","Domínio"],["simulados","Simulados"],["erros","Erros reportados"],["rankings","Rankings"],["pagamentos","Pagamentos"],["assinantes","Assinantes"],["indicacoes","Indicações"],["config","Configurações"]];
   $("app").innerHTML='<div class="row" style="justify-content:space-between"><div class="tabs" role="tablist">'+tabs.map(([k,n])=>'<button class="tab" role="tab" data-t="'+k+'" aria-selected="'+(ST.tab===k)+'">'+n+'</button>').join("")+'</div><div class="row"><span class="small" id="upd"></span><button class="btn ghost" id="rel">Atualizar</button></div></div><div id="view" style="display:grid;gap:16px"></div>';
   document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ST.tab=b.dataset.t;document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-selected",x===b));render()});
-  $("rel").onclick=()=>{PAY.pag=PAY.ass=PAY.ind=PAY.cfg=null;SM.list=null;ER.list=null;load();erCount()};
+  $("rel").onclick=()=>{PAY.pag=PAY.ass=PAY.ind=PAY.cfg=null;DM.list=null;SM.list=null;ER.list=null;load();erCount()};
   erCount();
 }
 async function load(){
@@ -124,7 +124,30 @@ async function load(){
     $("upd").textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});render();
   }catch(e){$("view").innerHTML='<div class="panel"><p class="flash" role="alert">'+esc(errMsg(e))+'</p></div>'}
 }
-function render(){const v=$("view");if(!ST.data.tot)return;({geral:vGeral,retencao:vRet,jogadores:vJog,conteudo:vCont,rankings:vRk,questoes:vQue,simulados:vSim,erros:vErr,pagamentos:vPag,assinantes:vAss,indicacoes:vInd,config:vCfg})[ST.tab](v)}
+function render(){const v=$("view");if(!ST.data.tot)return;({geral:vGeral,retencao:vRet,jogadores:vJog,conteudo:vCont,rankings:vRk,questoes:vQue,dominio:vDom,simulados:vSim,erros:vErr,pagamentos:vPag,assinantes:vAss,indicacoes:vInd,config:vCfg})[ST.tab](v)}
+
+/* Domínio: quem está jogando as trilhas por matéria */
+const DM={list:null,err:"",q:""};
+const DM_MAT=[["adm","Adm."],["const","Const."],["pen","Penal"],["ppen","Proc. Penal"],["leg","Legislação"]];
+function dmQuando(s){if(!s)return"–";const d=new Date(s),h=(Date.now()-d)/36e5;if(h<1)return"agora há pouco";if(h<24)return"há "+Math.floor(h)+" h";const dias=Math.floor(h/24);return dias===1?"ontem":dias<30?"há "+dias+" dias":d.toLocaleDateString("pt-BR")}
+async function vDom(v){
+  if(!DM.list){v.innerHTML='<div class="panel"><p class="small">Carregando o Domínio…</p></div>';
+    try{DM.list=await rpc("admin_dominio")||[];DM.err=""}catch(e){DM.err=errMsg(e)}
+    if(ST.tab!=="dominio")return}
+  if(DM.err){v.innerHTML='<div class="panel"><p class="flash" role="alert">'+esc(DM.err)+'</p><p class="small">Se a mensagem fala em função não encontrada, rode o SQL 164-admin-dominio.sql no Supabase.</p></div>';return}
+  const L=DM.list,q=DM.q.toLowerCase(),rows=L.filter(x=>!q||((x.nome||"")+" "+(x.email||"")).toLowerCase().includes(q));
+  const d7=L.filter(x=>Date.now()-new Date(x.atualizado_em)<7*864e5).length,resp=L.reduce((a,x)=>a+(+x.respondidas||0),0),disc=L.reduce((a,x)=>a+(+x.discursivas||0),0),prem=L.filter(x=>x.premium).length;
+  const tot={};DM_MAT.forEach(([k])=>tot[k]=L.reduce((a,x)=>a+(+(x.por_materia||{})[k]||0),0));
+  const pct=x=>+x.tentativas?Math.round(x.acertos/x.tentativas*100)+"%":"–";
+  v.innerHTML='<div class="panel"><div class="row" style="justify-content:space-between"><h2>Domínio</h2><span class="small">Só aparece quem jogou o Domínio logado na conta</span></div><div class="tiles">'+tile(L.length,"pessoas com progresso",num(prem)+" com Premium ativo")+tile(d7,"jogaram nos últimos 7 dias")+tile(resp,"questões respondidas","somando todas as pessoas")+tile(disc,"discursivas feitas")+'</div>'
+  +'<div class="tiles">'+DM_MAT.map(([k,n])=>tile(tot[k],"respondidas em "+n)).join("")+'</div></div>'
+  +'<div class="panel"><div class="row"><input type="search" id="dq" placeholder="nome ou e-mail" value="'+esc(DM.q)+'" aria-label="Buscar"><button class="btn ghost" id="dcsv">Baixar planilha (CSV)</button></div>'
+  +(rows.length?'<div class="tablewrap" style="max-height:65vh"><table><thead><tr><th>Jogador</th><th>Premium</th><th>Última atividade</th><th class="n">Respondidas</th><th class="n">Acerto</th>'+DM_MAT.map(([,n])=>'<th class="n">'+n+'</th>').join("")+'<th class="n">Discursivas</th></tr></thead><tbody>'
+    +rows.map(x=>'<tr><td>'+esc(x.nome||"–")+'<br><span class="small">'+esc(x.email||"")+'</span></td><td>'+(x.premium?'<span class="pill ok">Ativo</span>':'<span class="small">Não</span>')+'</td><td title="'+esc(new Date(x.atualizado_em).toLocaleString("pt-BR"))+'">'+dmQuando(x.atualizado_em)+'</td><td class="n">'+num(x.respondidas)+'</td><td class="n">'+pct(x)+'</td>'+DM_MAT.map(([k])=>'<td class="n">'+num((x.por_materia||{})[k])+'</td>').join("")+'<td class="n">'+num(x.discursivas)+'</td></tr>').join("")+'</tbody></table></div>'
+    :'<p class="small">'+(L.length?"Ninguém encontrado com essa busca.":"Ninguém jogou o Domínio com conta ainda.")+'</p>')+'</div>';
+  const i=$("dq");i.oninput=()=>{DM.q=i.value;const pos=i.selectionStart;vDom(v);const j=$("dq");j.focus();try{j.setSelectionRange(pos,pos)}catch(e){}};
+  $("dcsv").onclick=()=>csvDown("dominio",["Nome","E-mail","Premium","Última atividade","Respondidas","Tentativas","Acertos"].concat(DM_MAT.map(([,n])=>n),["Discursivas"]),rows.map(x=>[x.nome,x.email,x.premium?"sim":"não",new Date(x.atualizado_em).toLocaleString("pt-BR"),x.respondidas,x.tentativas,x.acertos].concat(DM_MAT.map(([k])=>(x.por_materia||{})[k]||0),[x.discursivas])));
+}
 
 /* gráfico de barras empilhadas em SVG */
 function bars(rows,series,opts){
