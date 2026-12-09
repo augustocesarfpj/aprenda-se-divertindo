@@ -278,6 +278,7 @@ h1 em{font-style:normal;color:var(--money)}
 .dmlock{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.dmlock .btn{grid-column:1/-1}
 .dmlockic{width:44px;height:44px;border-radius:50%;background:var(--lockbg);color:var(--muted);display:flex;align-items:center;justify-content:center}
 .dmcard.lockd .dmring{color:var(--muted)}
+.dmclock{font-weight:700;padding:2px 10px;border-radius:999px;background:var(--sheet);border:1px solid var(--line)}.dmclock.low{color:#fff;background:#C8384F;border-color:#C8384F}
 .dmhead{display:flex;justify-content:space-between;align-items:baseline}.dmhead h2{margin:0;font:800 1.3rem/1.1 var(--f-display)}
 .dmcard{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
 .dmcard:hover{border-color:var(--ink)}
@@ -768,7 +769,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
     <div id="domPlay" class="studywrap" style="max-width:none">
     <div class="row" style="justify-content:space-between">
       <button class="iconbtn" type="button" id="domBack">← Voltar ao assunto</button>
-      <span class="small mono" id="domProg"></span>
+      <span class="row" style="gap:10px"><span class="dmclock mono" id="domClock" role="timer" aria-live="off" hidden></span><span class="small mono" id="domProg"></span></span>
     </div>
     <div class="sbar"><i id="domBar"></i></div>
     <span class="eyebrow" id="domTitle"></span>
@@ -17141,7 +17142,7 @@ function domOpenSubj(i){
   if(!st.cur)msg="Você concluiu todos os níveis deste assunto.";
   else if(c.feitas<c.n)msg="Faltam "+(c.n-c.feitas)+" questões, com "+Math.round(c.thr*100)+"% de acerto, para chegar a "+c.nome+".";
   else msg="Para chegar a "+c.nome+" você precisa de "+Math.round(c.thr*100)+"% de acerto. As que errou voltam na próxima rodada.";
-  const tiles=st.lv.map((l,k)=>'<div class="dmtile'+(st.cur&&st.cur.k===l.k?" now":l.ok&&l.n?" ok":"")+'"><span class="small">Nível '+(k+1)+'</span><b>'+l.nome+'</b><span class="mono small">'+(l.n===0?"em breve":l.ok?"concluído":Math.round(l.thr*100)+"% de acerto")+'</span></div>').join("");
+  const tiles=st.lv.map((l,k)=>'<div class="dmtile'+(st.cur&&st.cur.k===l.k?" now":l.ok&&l.n?" ok":"")+'"><span class="small">Nível '+(k+1)+'</span><b>'+l.nome+'</b><span class="mono small">'+(l.n===0?"em breve":l.ok?"concluído":Math.round(l.thr*100)+"% de acerto")+'</span><span class="small">'+domTempoTxt(l.k)+'</span></div>').join("");
   const errs=["a","p","e"].flatMap(k=>a[k]).filter(id=>Q[id]&&d.r[id]&&d.r[id][2]!==1).sort((p,q)=>(d.r[q][1]-d.r[q][0])-(d.r[p][1]-d.r[p][0])).slice(0,3);
   const dk=domDK(i,M),dr=d.disc&&d.disc[dk];
   let h='<div class="dmtop"><button class="dmback" type="button" id="dmBackM" aria-label="Voltar ao caminho">‹</button><div><span class="eyebrow">Assunto '+(i+1)+' de '+M.a.length+'</span><h1></h1></div></div>'+
@@ -17199,6 +17200,20 @@ function domStart(i){
   DOMR={i,m:DOMV.m,lv:st.cur,fila,pos:0,acertos:0,antes:st};
   show("dom");domView("play");domQ();
 }
+var DOM_TEMPO={a:0,p:90,e:60},DOMTK=null;
+function domTempoTxt(k){const t=DOM_TEMPO[k];return t?(t>=60?Math.floor(t/60)+" min"+(t%60?" "+t%60+" s":""):t+" s")+" por questão":"sem tempo"}
+function domPararTempo(){if(DOMTK){clearInterval(DOMTK);DOMTK=null}}
+function domTempo(){
+  domPararTempo();const R=DOMR,c=$("domClock"),t=R&&DOM_TEMPO[R.lv.k];
+  if(!t){c.hidden=true;return}
+  R.fimT=Date.now()+t*1000;c.hidden=false;
+  const tick=()=>{if(!DOMR||$("dom").hidden){domPararTempo();return}
+    const s=Math.max(0,Math.ceil((R.fimT-Date.now())/1000));
+    c.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");c.classList.toggle("low",s<=10);
+    c.setAttribute("aria-label","Tempo restante: "+s+" segundos");
+    if(s<=0){domPararTempo();domAnswer(-1,null)}};
+  tick();DOMTK=setInterval(tick,250);
+}
 function domQ(){
   const R=DOMR,id=R.fila[R.pos],qq=Q[id],a=DOMX[R.m].a[R.i];
   $("domTitle").textContent=a.n+" · "+R.lv.nome;
@@ -17209,15 +17224,18 @@ function domQ(){
   order.forEach((oi,pos)=>{const b=document.createElement("button");b.type="button";b.className="ans";
     b.innerHTML='<span class="bub">'+"ABCD"[pos]+'</span><span class="txt"></span>';b.querySelector(".txt").textContent=qq.o[oi];
     b.onclick=()=>domAnswer(oi,b);box.appendChild(b)});
+  domTempo();
 }
 function domAnswer(oi,btn){
-  const R=DOMR,id=R.fila[R.pos],qq=Q[id],ok=oi===0,d=domLoad();
+  domPararTempo();
+  const R=DOMR;if(!R||R.resp===R.pos)return;R.resp=R.pos;
+  const id=R.fila[R.pos],qq=Q[id],ok=oi===0,d=domLoad(),esg=oi===-1;
   const r=d.r[id]||[0,0,0];r[1]++;if(ok){r[0]++;R.acertos++}r[2]=ok?1:0;d.r[id]=r;domSave(d);
   $("domOpts").querySelectorAll(".ans").forEach(b=>{b.disabled=true});
-  btn.classList.add(ok?"right":"wrong");
+  if(btn)btn.classList.add(ok?"right":"wrong");
   if(!ok){[...$("domOpts").children].forEach(b=>{if(b.querySelector(".txt").textContent===qq.o[0])b.classList.add("right")})}
   try{ok?sfx.right():sfx.wrong()}catch(e){}
-  $("domVerdict").textContent=ok?"Acertou":"Errou";$("domVerdict").className="verdict "+(ok?"ok":"bad");
+  $("domVerdict").textContent=ok?"Acertou":esg?"Tempo esgotado":"Errou";$("domVerdict").className="verdict "+(ok?"ok":"bad");
   $("domRight").textContent="Resposta: "+qq.o[0];$("domExpl").textContent=qq.e||"";
   $("domNext").textContent=R.pos+1<R.fila.length?"Próxima questão":"Ver resultado";
   $("domFb").hidden=false;$("domNext").focus();
@@ -17235,7 +17253,7 @@ function domFim(){
   $("domAgain").hidden=!st.cur;
   $("domEnd").hidden=false;
 }
-function domBack(toStudy){const R=DOMR;DOMR=null;if(!toStudy&&R){DOMV.m=R.m;domOpenSubj(R.i);return}STABA="d";show("start");setTab("estudo")}
+function domBack(toStudy){domPararTempo();const R=DOMR;DOMR=null;if(!toStudy&&R){DOMV.m=R.m;domOpenSubj(R.i);return}STABA="d";show("start");setTab("estudo")}
 if($("domNext")){$("domNext").onclick=()=>{sfx.click();domNext()};
   $("domBack").onclick=()=>{sfx.click();domBack()};$("domHome").onclick=()=>{sfx.click();const m=DOMR?DOMR.m:DOMV.m;DOMR=null;domOpenMap(m)};
   $("ddTxt").oninput=()=>{ddCount();$("ddMsg").textContent=""};$("ddShow").onclick=()=>{sfx.click();ddShow()};$("ddSave").onclick=()=>{sfx.click();ddSave()};$("ddBack").onclick=()=>{sfx.click();domBack()};
