@@ -602,7 +602,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
   <div class="sheet panel">
     <div class="row" style="justify-content:space-between">
       <h2>Seu desempenho</h2>
-      <button class="iconbtn" id="resetStats">Zerar histórico</button>
+      <button class="iconbtn" id="resetStats">Zerar desempenho</button>
     </div>
     <div class="stats">
       <div class="stat"><b id="stBest">R$ 0</b><span>maior prêmio</span></div>
@@ -612,8 +612,8 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
     </div>
     <div class="bars" id="subjBars"></div>
     <div class="row" id="resetConfirm" hidden>
-      <span class="small">Apagar todo o histórico deste aparelho?</span>
-      <button class="iconbtn" id="resetYes">Apagar</button>
+      <span class="small">Zerar seu desempenho (maior prêmio, provas, acertos, sequência e questões já vistas)? Se estiver logado, vale para todos os seus aparelhos. O ranking, o Domínio e os simulados não mudam.</span>
+      <button class="iconbtn" id="resetYes">Zerar</button>
       <button class="iconbtn" id="resetNo">Cancelar</button>
     </div>
   </div>
@@ -17216,7 +17216,7 @@ function setSoundLabel(){$("btnSound").textContent="Som: "+(soundOn?"ligado":"de
 $("btnSound").onclick=()=>{soundOn=!soundOn;try{localStorage.setItem("gm-sound",soundOn?"1":"0")}catch(e){}setSoundLabel();sfx.click()};
 $("resetStats").onclick=()=>{$("resetConfirm").hidden=false};
 $("resetNo").onclick=()=>{$("resetConfirm").hidden=true};
-$("resetYes").onclick=()=>{stats={best:0,games:0,right:0,total:0,subj:{}};saveStats();seen.clear();saveSeen();streak={last:null,cur:0,best:0};try{localStorage.setItem(STK,JSON.stringify(streak));localStorage.removeItem("gm-device");localStorage.removeItem("gm-visit")}catch(e){}$("resetConfirm").hidden=true;renderStart()};
+$("resetYes").onclick=()=>{stats={best:0,games:0,right:0,total:0,subj:{},resetAt:Date.now()};saveStats();seen.clear();saveSeen();streak={last:null,cur:0,best:0};try{localStorage.setItem(STK,JSON.stringify(streak));localStorage.removeItem("gm-device");localStorage.removeItem("gm-visit")}catch(e){}$("resetConfirm").hidden=true;pushProgress();renderStart()};
 
 /* teclado: A–D ou 1–4 */
 document.addEventListener("keydown",e=>{
@@ -17791,14 +17791,18 @@ async function setUser(u){
 }
 function mergeProgress(p){
   if(!p||typeof p!=="object")return false;let ch=false;
-  if(p.stats&&typeof p.stats==="object"&&(p.stats.games||0)>(stats.games||0)){
-    const best=Math.max(stats.best||0,p.stats.best||0);stats=Object.assign({best:0,games:0,right:0,total:0,subj:{}},p.stats,{best});saveStats();ch=true;
+  const rs=(p.stats&&+p.stats.resetAt)||0,ls=+stats.resetAt||0,novo=rs>ls;
+  if(rs<ls)return false;
+  if(p.stats&&typeof p.stats==="object"&&(novo||(p.stats.games||0)>(stats.games||0))){
+    const best=novo?(p.stats.best||0):Math.max(stats.best||0,p.stats.best||0);stats=Object.assign({best:0,games:0,right:0,total:0,subj:{}},p.stats,{best});saveStats();ch=true;
   }
   const s=p.streak;
-  if(s&&s.last&&(!streak.last||s.last>streak.last||(s.last===streak.last&&(s.cur||0)>(streak.cur||0)))){
+  if(novo){streak={last:(s&&s.last)||null,cur:(s&&s.cur)||0,best:(s&&s.best)||0};try{localStorage.setItem(STK,JSON.stringify(streak))}catch(e){}ch=true}
+  else if(s&&s.last&&(!streak.last||s.last>streak.last||(s.last===streak.last&&(s.cur||0)>(streak.cur||0)))){
     streak={last:s.last,cur:s.cur||0,best:Math.max(s.best||0,streak.best||0)};try{localStorage.setItem(STK,JSON.stringify(streak))}catch(e){}ch=true;
   }
-  if(Array.isArray(p.seen)){const n=seen.size;p.seen.forEach(i=>{if(Number.isInteger(i))seen.add(i)});if(seen.size!==n){saveSeen();ch=true}}
+  if(novo){seen.clear();if(Array.isArray(p.seen))p.seen.forEach(i=>{if(Number.isInteger(i))seen.add(i)});saveSeen();ch=true}
+  else if(Array.isArray(p.seen)){const n=seen.size;p.seen.forEach(i=>{if(Number.isInteger(i))seen.add(i)});if(seen.size!==n){saveSeen();ch=true}}
   return ch;
 }
 function pushProgress(){
