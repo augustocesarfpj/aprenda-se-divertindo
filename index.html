@@ -511,6 +511,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
 #rpMot{display:grid;gap:8px}
 #rpMot label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
 #rpMot label:has(input:checked){border-color:var(--ink)}
+.dmzera{margin:22px auto 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}.dmzconf{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:420px}
 </style>
 </head>
 <body>
@@ -18036,11 +18037,24 @@ function domLoadK(k){try{const d=JSON.parse(localStorage.getItem(k));if(d&&d.r)r
 function domLoad(){return domLoadK(domKey())}
 function domSave(d){try{localStorage.setItem(domKey(),JSON.stringify(d))}catch(e){}if(user&&sb)domPush()}
 var DOMS={uid:null,ok:false,busy:false,t:null};
+var DOMQK=null;
+function domQK(){if(!DOMQK){DOMQK={};DOMX.forEach(M=>M.a.forEach(a=>[a.a,a.p,a.e,a.x||[]].forEach(l=>l.forEach(id=>{if(!(id in DOMQK))DOMQK[id]=M.k}))))}return DOMQK}
+function domDiscM(k){return /^[0-9]+$/.test(k)?"adm":String(k).split(":")[0]}
 function domMerge(a,b){
-  const o={v:1,r:Object.assign({},a.r||{}),disc:Object.assign({},a.disc||{})};
-  Object.entries(b.r||{}).forEach(([k,x])=>{const y=o.r[k];if(!y||(x[1]||0)>(y[1]||0))o.r[k]=x});
-  Object.entries(b.disc||{}).forEach(([k,x])=>{const y=o.disc[k];if(!y||String(x.em||"")>String(y.em||""))o.disc[k]=x});
+  const za=a.zr||{},zb=b.zr||{},z=Object.assign({},za);Object.entries(zb).forEach(([k,t])=>{if(!(z[k]>=t))z[k]=t});
+  const qk=domQK(),velho=(zs,mk)=>!!(mk&&z[mk]&&(+(zs[mk]||0))<z[mk]);
+  const o={v:1,r:{},disc:{}};if(Object.keys(z).length)o.zr=z;
+  [[a,za],[b,zb]].forEach(([d,zs],j)=>{
+    Object.entries(d.r||{}).forEach(([k,x])=>{if(velho(zs,qk[k]))return;const y=o.r[k];if(!y||(j===1&&(x[1]||0)>(y[1]||0)))o.r[k]=x});
+    Object.entries(d.disc||{}).forEach(([k,x])=>{if(velho(zs,domDiscM(k)))return;const y=o.disc[k];if(!y||(j===1&&String(x.em||"")>String(y.em||"")))o.disc[k]=x});
+  });
   return o;
+}
+function domZerar(mi){
+  const M=DOMX[mi];if(!M)return;const d=domLoad(),qk=domQK();
+  Object.keys(d.r).forEach(k=>{if(qk[k]===M.k)delete d.r[k]});
+  if(d.disc)Object.keys(d.disc).forEach(k=>{if(domDiscM(k)===M.k)delete d.disc[k]});
+  d.zr=Object.assign({},d.zr||{});d.zr[M.k]=Date.now();domSave(d);domOpenMap(mi);
 }
 function domPush(){
   if(!user||!sb)return;const uid=user.id;try{localStorage.setItem("gm-dom-pend:"+uid,"1")}catch(e){}
@@ -18146,7 +18160,10 @@ function domOpenMap(m){
     h+='<div class="dmnode '+x.cls+'" style="--x:'+DOMX_OFF[k%DOMX_OFF.length]+'"><button type="button" class="dmbtn" data-i="'+k+'"'+(x.pode?'':' disabled')+' aria-label="'+(k+1)+'. '+x.a.n.replace(/"/g,"")+'"><span class="dmo" style="background:'+(x.cls==="lock"?"transparent":'conic-gradient(var(--money) '+deg+'deg,var(--line) 0)')+'"><span class="dmi">'+icon+'</span></span></button><b>'+(k+1)+'. '+x.a.n+'</b>'+(sub?'<span class="mono small">'+sub+'</span>':'')+'</div>';
   });
   h+='</div>';
+  const temProg=sc.some(x=>x.st.feitas>0)||Object.keys(d.disc||{}).some(k=>domDiscM(k)===M.k);
+  if(temProg)h+='<div class="dmzera"><button type="button" class="iconbtn" id="dmZera">Recomeçar esta matéria do zero</button><div class="dmzconf" id="dmZConf" hidden><span class="small">Apagar todo o seu progresso em '+M.n+' (níveis, troféus e discursivas)? Isso não pode ser desfeito.</span><span><button type="button" class="iconbtn" id="dmZSim">Recomeçar</button> <button type="button" class="iconbtn" id="dmZNao">Cancelar</button></span></div></div>';
   const v=$("domMapV");v.innerHTML=h;
+  if(temProg){$("dmZera").onclick=()=>{sfx.click();$("dmZConf").hidden=false;$("dmZera").hidden=true};$("dmZNao").onclick=()=>{sfx.click();$("dmZConf").hidden=true;$("dmZera").hidden=false};$("dmZSim").onclick=()=>{sfx.click();domZerar(DOMV.m)}}
   $("dmBackE").onclick=()=>{sfx.click();domBack(true)};
   v.querySelectorAll("[data-domm]").forEach(b=>b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)});
   v.querySelectorAll(".dmbtn").forEach(b=>b.onclick=()=>{sfx.click();domOpenSubj(+b.dataset.i)});
