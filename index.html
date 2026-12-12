@@ -18667,6 +18667,7 @@ function domMerge(a,b){
   [[a,za],[b,zb]].forEach(([d,zs],j)=>{
     Object.entries(d.r||{}).forEach(([k,x])=>{if(velho(zs,qk[k]))return;const y=o.r[k];if(!y||(j===1&&(x[1]||0)>(y[1]||0)))o.r[k]=x});
     Object.entries(d.disc||{}).forEach(([k,x])=>{if(velho(zs,domDiscM(k)))return;const y=o.disc[k];if(!y||(j===1&&String(x.em||"")>String(y.em||"")))o.disc[k]=x});
+    Object.entries(d.s||{}).forEach(([k,x])=>{const mk=k.split(":")[0];if(!x||!x.q||(z[mk]&&(+x.t||0)<z[mk]))return;o.s=o.s||{};const y=o.s[k];if(!y||(+x.t||0)<(+y.t||0))o.s[k]=x});
   });
   return o;
 }
@@ -18674,6 +18675,7 @@ function domZerar(mi){
   const M=DOMX[mi];if(!M)return;const d=domLoad(),qk=domQK();
   Object.keys(d.r).forEach(k=>{if(qk[k]===M.k)delete d.r[k]});
   if(d.disc)Object.keys(d.disc).forEach(k=>{if(domDiscM(k)===M.k)delete d.disc[k]});
+  if(d.s)Object.keys(d.s).forEach(k=>{if(k.split(":")[0]===M.k)delete d.s[k]});
   d.zr=Object.assign({},d.zr||{});d.zr[M.k]=Date.now();domSave(d);domOpenMap(mi);
 }
 function domPush(){
@@ -18704,13 +18706,32 @@ async function domSync(){
 function domVisible(){return true}
 var DOMWHY="O Domínio é exclusivo do Premium: trilhas por matéria com 10 assuntos, níveis Amador, Profissional e Expert e questão discursiva com espelho de correção.";
 function domPode(){if(DOMV.admin)return true;if(!user||!PL.loaded||!PL.premium)return false;try{return !plVenceu()}catch(e){return true}}
+/* Sorteio: cada usuário recebe, por assunto e nível, 20 questões sorteadas entre as fixas e a reserva (x). O sorteio fica salvo no progresso (d.s) quando ele começa o nível. */
+var DOM_N=20,DOMSEED=null;
+function domSeed(){if(user&&user.id)return user.id;if(!DOMSEED){try{DOMSEED=localStorage.getItem("gm-dom-seed")}catch(e){}if(!DOMSEED){DOMSEED=String(Math.random()).slice(2);try{localStorage.setItem("gm-dom-seed",DOMSEED)}catch(e){}}}return DOMSEED}
+function domAK(a){if(!a._k)DOMX.forEach(M=>M.a.forEach((b,i)=>{b._k=M.k+":"+i}));return a._k}
+function domPool(a,k){a._p=a._p||{};if(a._p[k])return a._p[k];const lv=k==="a"?[0,1]:k==="p"?[2,3]:[4],vis=new Set(),out=[];
+  a[k].forEach(id=>{if(Q[id]&&!vis.has(id)){vis.add(id);out.push(id)}});
+  (a.x||[]).forEach(id=>{const qq=Q[id];if(qq&&!vis.has(id)&&lv.indexOf(qq.d)>=0){vis.add(id);out.push(id)}});
+  return a._p[k]=out}
+function domRng(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296}}
+function domSorteia(d,a,k,pool){const mk=domAK(a).split(":")[0],rnd=domRng(domSeed()+"|"+domAK(a)+"|"+k+"|"+((d.zr&&d.zr[mk])||0));
+  const resp=pool.filter(id=>d.r[id]),rest=pool.filter(id=>!d.r[id]);
+  for(let i=rest.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=rest[i];rest[i]=rest[j];rest[j]=t}
+  return resp.concat(rest).slice(0,DOM_N)}
+function domSet(d,a,k){const pool=domPool(a,k);if(pool.length<=DOM_N)return pool;
+  const sv=d.s&&d.s[domAK(a)+":"+k];if(!sv||!sv.q)return domSorteia(d,a,k,pool);
+  const q=sv.q.filter(id=>Q[id]);if(q.length<DOM_N){const tem=new Set(q);domSorteia(d,a,k,pool).forEach(id=>{if(q.length<DOM_N&&!tem.has(id)){tem.add(id);q.push(id)}})}
+  return q.slice(0,DOM_N)}
+function domFixa(d,a,k){const key=domAK(a)+":"+k;if(domPool(a,k).length<=DOM_N||(d.s&&d.s[key]))return false;
+  d.s=d.s||{};d.s[key]={t:Date.now(),q:domSet(d,a,k)};return true}
 function domBucket(d,ids,thr){
   const n=ids.length;let feitas=0,certas=0;
   ids.forEach(id=>{const r=d.r[id];if(r){feitas++;if(r[2]===1)certas++}});
   return{n,feitas,certas,acc:feitas?certas/feitas:0,ok:n===0||(feitas===n&&certas/n>=thr)};
 }
 function domState(d,a){
-  const lv=DOM_LV.map(([k,nome,thr])=>Object.assign({k,nome,thr},domBucket(d,a[k],thr)));
+  const lv=DOM_LV.map(([k,nome,thr])=>Object.assign({k,nome,thr},domBucket(d,domSet(d,a,k),thr)));
   const cur=lv.find(l=>!l.ok&&l.n>0)||null;
   const total=lv.reduce((s,l)=>s+l.n,0),feitas=lv.reduce((s,l)=>s+l.feitas,0);
   return{lv,cur,total,feitas,abre:lv[0].ok&&lv[1].ok,completo:lv.every(l=>l.ok)};
@@ -18781,7 +18802,7 @@ function domOpenMap(m){
   });
   h+='</div>';
   const temProg=sc.some(x=>x.st.feitas>0)||Object.keys(d.disc||{}).some(k=>domDiscM(k)===M.k);
-  if(temProg)h+='<div class="dmzera"><button type="button" class="iconbtn" id="dmZera">Recomeçar esta matéria do zero</button><div class="dmzconf" id="dmZConf" hidden><span class="small">Apagar todo o seu progresso em '+M.n+' (níveis, troféus e discursivas)? Isso não pode ser desfeito.</span><span><button type="button" class="iconbtn" id="dmZSim">Recomeçar</button> <button type="button" class="iconbtn" id="dmZNao">Cancelar</button></span></div></div>';
+  if(temProg)h+='<div class="dmzera"><button type="button" class="iconbtn" id="dmZera">Recomeçar esta matéria do zero</button><div class="dmzconf" id="dmZConf" hidden><span class="small">Apagar todo o seu progresso em '+M.n+' (níveis, troféus e discursivas)? Você receberá um novo sorteio de questões. Isso não pode ser desfeito.</span><span><button type="button" class="iconbtn" id="dmZSim">Recomeçar</button> <button type="button" class="iconbtn" id="dmZNao">Cancelar</button></span></div></div>';
   const v=$("domMapV");v.innerHTML=h;
   if(temProg){$("dmZera").onclick=()=>{sfx.click();$("dmZConf").hidden=false;$("dmZera").hidden=true};$("dmZNao").onclick=()=>{sfx.click();$("dmZConf").hidden=true;$("dmZera").hidden=false};$("dmZSim").onclick=()=>{sfx.click();domZerar(DOMV.m)}}
   $("dmBackE").onclick=()=>{sfx.click();domBack(true)};
@@ -18810,7 +18831,7 @@ function domOpenSubj(i){
   else if(c.feitas<c.n)msg="Faltam "+(c.n-c.feitas)+" questões, com "+Math.round(c.thr*100)+"% de acerto, para chegar a "+c.nome+".";
   else msg="Para chegar a "+c.nome+" você precisa de "+Math.round(c.thr*100)+"% de acerto. As que errou voltam na próxima rodada.";
   const tiles=st.lv.map((l,k)=>'<div class="dmtile'+(st.cur&&st.cur.k===l.k?" now":l.ok&&l.n?" ok":"")+'"><span class="small">Nível '+(k+1)+'</span><b>'+l.nome+'</b><span class="mono small">'+(l.n===0?"em breve":l.ok?"concluído":Math.round(l.thr*100)+"% de acerto")+'</span><span class="small">'+domTempoTxt(l.k)+'</span></div>').join("");
-  const errs=["a","p","e"].flatMap(k=>a[k]).filter(id=>Q[id]&&d.r[id]&&d.r[id][2]!==1).sort((p,q)=>(d.r[q][1]-d.r[q][0])-(d.r[p][1]-d.r[p][0])).slice(0,3);
+  const errs=["a","p","e"].flatMap(k=>domSet(d,a,k)).filter(id=>Q[id]&&d.r[id]&&d.r[id][2]!==1).sort((p,q)=>(d.r[q][1]-d.r[q][0])-(d.r[p][1]-d.r[p][0])).slice(0,3);
   const dk=domDK(i,M),dr=d.disc&&d.disc[dk];
   let h='<div class="dmtop"><button class="dmback" type="button" id="dmBackM" aria-label="Voltar ao caminho">‹</button><div><span class="eyebrow">Assunto '+(i+1)+' de '+M.a.length+'</span><h1></h1></div></div>'+
     '<div class="sheet dmhero"><span class="dmbig" style="background:conic-gradient(var(--money) '+deg+'deg,var(--line) 0)"><span><b>'+c.feitas+'/'+c.n+'</b><span class="small">'+c.nome+'</span></span></span><div class="dmmsg"><b>'+(st.cur?(c.feitas>=c.n*.7?"Você está quase lá":"Bora avançar"):"Assunto dominado")+'</b><span class="small">'+msg+'</span>'+(c.feitas?'<span class="mono small ok">acerto atual '+Math.round(c.acc*100)+'%</span>':'')+'</div></div>'+
@@ -18861,7 +18882,8 @@ function ddSave(){
 }
 function domStart(i){
   const a=domM().a[i],d=domLoad(),st=domState(d,a);if(!st.cur)return;
-  const ids=a[st.cur.k].filter(id=>Q[id]);
+  if(domFixa(d,a,st.cur.k))domSave(d);
+  const ids=domSet(d,a,st.cur.k);
   const nunca=shuffle(ids.filter(id=>!d.r[id])),erradas=shuffle(ids.filter(id=>d.r[id]&&d.r[id][2]!==1)),certas=ids.filter(id=>d.r[id]&&d.r[id][2]===1).sort((x,y)=>d.r[x][0]-d.r[y][0]);
   const fila=nunca.concat(erradas,certas).slice(0,10);
   DOMR={i,m:DOMV.m,lv:st.cur,fila,pos:0,acertos:0,antes:st};
