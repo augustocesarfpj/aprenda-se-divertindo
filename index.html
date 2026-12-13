@@ -18235,10 +18235,11 @@ function logVisit(){
     if(!error||error.code==="23505"){try{localStorage.setItem("gm-visit",dayKey())}catch(e){}}
   },()=>{});
 }
-var CLOUD_TRY=0;
-function cloudFalhou(){
-  const a=$("acct");if(!a||sb)return;
-  a.innerHTML='<p class="small" style="margin:0">Não foi possível conectar às contas agora. Seu progresso continua salvo neste aparelho.</p><div class="acts"><button class="btn" type="button" id="btnCloudRetry">Tentar de novo</button></div>';
+var CLOUD_TRY=0,BOOTERR=[];
+window.addEventListener("error",e=>{try{BOOTERR.push(String(e.message||"erro")+(e.lineno?" (linha "+e.lineno+")":""));if(BOOTERR.length>5)BOOTERR.shift()}catch(x){}});
+function cloudFalhou(forca){
+  const a=$("acct");if(!a||(sb&&!forca))return;
+  a.innerHTML='<p class="small" style="margin:0">Não foi possível conectar às contas agora. Seu progresso continua salvo neste aparelho.</p>'+(BOOTERR.length?'<p class="small" style="margin:0;opacity:.7">Detalhe: '+esc(BOOTERR.join(" | "))+'</p>':'')+'<div class="acts"><button class="btn" type="button" id="btnCloudRetry">Tentar de novo</button></div>';
   $("btnCloudRetry").onclick=()=>{try{sfx.click()}catch(e){}a.innerHTML='<p class="small" style="margin:0">Conectando à sua conta…</p>';CLOUD_TRY=0;loadCloud()};
 }
 function loadCloud(){
@@ -18255,9 +18256,9 @@ const CADASTRO=/(^|[?&#])cadastro=1(&|$)/.test(URLH);
 function cleanUrl(){try{history.replaceState(null,"",location.pathname)}catch(e){}}
 function openNewPass(){$("npTitle").textContent="Crie sua senha nova";$("npTitle").previousElementSibling.textContent="Recuperar senha";$("npMsg").textContent="";$("npMsg").className="small";$("npPass").value="";$("npPass2").value="";$("ovNewPass").hidden=false;$("npPass").focus()}
 async function initCloud(){
-  try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null;return}
-  syncQuestions();loadPlanoInfo();
-  renderAcct();
+  try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null;BOOTERR.push("cliente: "+(e&&e.message||e));cloudFalhou();return}
+  try{renderAcct()}catch(e){BOOTERR.push("conta: "+(e&&e.message||e))}
+  try{syncQuestions();loadPlanoInfo()}catch(e){BOOTERR.push("sync: "+(e&&e.message||e))}
   try{const {data}=await sb.auth.getSession();await setUser(data&&data.session?data.session.user:null)}catch(e){}
   logVisit();
   sb.auth.onAuthStateChange((ev,s)=>{
@@ -19516,7 +19517,9 @@ document.addEventListener("keydown",e=>{
 });
 window.addEventListener("online",flushStudy);
 
-setSoundLabel();setTab(homeTab);applyTrack(track);loadCloud();
+try{loadCloud()}catch(e){BOOTERR.push("nuvem: "+(e&&e.message||e))}
+[()=>setSoundLabel(),()=>setTab(homeTab),()=>applyTrack(track)].forEach(f=>{try{f()}catch(e){BOOTERR.push(String(e&&e.message||e))}});
+setTimeout(()=>{const a=$("acct");if(!sb)cloudFalhou();else if(a&&/Conectando/.test(a.textContent))cloudFalhou(true)},12000);
 
 /* ================= APP INSTALÁVEL (sem loja) */
 (function(){
