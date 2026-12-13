@@ -28,6 +28,13 @@ jobs:
           tar -xzf "$(cat nome.txt)"
           cd "$GITHUB_WORKSPACE" && mkdir -p vendor
           cp /tmp/package/dist/umd/supabase.js vendor/supabase.js
+          # força a biblioteca a se registrar em window.supabase, mesmo que a página tenha algo chamado exports, module ou define
+          python3 - <<'PY'
+          p = "vendor/supabase.js"; s = open(p).read()
+          i = s.index("}(self,")
+          s = "!function(e,t){e.supabase=t()" + s[i:]
+          open(p, "w").write(s)
+          PY
           echo "${VERSAO}" > vendor/supabase.versao.txt
           ls -la vendor
       - name: Salvar no repositório
