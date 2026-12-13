@@ -599,7 +599,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <span class="eyebrow">Aprenda se divertindo</span>
       <h2>Sua conta</h2>
     </div>
-    <div class="sheet panel acctpanel" id="acct"></div>
+    <div class="sheet panel acctpanel" id="acct"><p class="small" style="margin:0">Conectando à sua conta…</p></div>
   <div class="sheet panel">
     <div class="row" style="justify-content:space-between">
       <h2>Seu desempenho</h2>
@@ -18235,9 +18235,18 @@ function logVisit(){
     if(!error||error.code==="23505"){try{localStorage.setItem("gm-visit",dayKey())}catch(e){}}
   },()=>{});
 }
+var CLOUD_TRY=0;
+function cloudFalhou(){
+  const a=$("acct");if(!a||sb)return;
+  a.innerHTML='<p class="small" style="margin:0">Não foi possível conectar às contas agora. Seu progresso continua salvo neste aparelho.</p><div class="acts"><button class="btn" type="button" id="btnCloudRetry">Tentar de novo</button></div>';
+  $("btnCloudRetry").onclick=()=>{try{sfx.click()}catch(e){}a.innerHTML='<p class="small" style="margin:0">Conectando à sua conta…</p>';CLOUD_TRY=0;loadCloud()};
+}
 function loadCloud(){
-  const s=document.createElement("script");s.src=SB_LIB;s.async=true;
-  s.onload=initCloud;s.onerror=()=>{};document.head.appendChild(s);
+  if(window.supabase&&window.supabase.createClient){if(!sb)initCloud();return}
+  const s=document.createElement("script");s.src=SB_LIB+(CLOUD_TRY?"?t="+Date.now():"");s.async=true;
+  s.onload=initCloud;
+  s.onerror=()=>{s.remove();CLOUD_TRY++;if(CLOUD_TRY<3)setTimeout(loadCloud,1500*CLOUD_TRY);else cloudFalhou()};
+  document.head.appendChild(s);
 }
 const CONTATO="augustocesarfpj@gmail.com";
 const URLH=(location.hash||"")+"&"+(location.search||"");
