@@ -261,7 +261,8 @@ h1 em{font-style:normal;color:var(--money)}
 .gddots i.on{background:var(--money);width:22px;border-radius:4px}
 .guide #gdNext{flex:1;justify-content:center}
 .endstudy{padding:14px 16px;display:grid;gap:10px;border:1.5px solid var(--money)}
-.endstudy[hidden],#revBox[hidden]{display:none!important}
+.endstudy[hidden],#revBox[hidden],#domCapa[hidden]{display:none!important}
+#domCapa .row{gap:8px;flex-wrap:nowrap}
 .endstudy b{font-size:1rem}
 .endacts{display:grid;grid-template-columns:1fr auto;gap:10px}
 .endacts #btnAgain{min-height:56px;font-size:1.1rem;justify-content:center}
@@ -639,6 +640,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <div class="sheet daily metabox" id="metaBox"></div>
       <div class="sheet daily" id="dailyBox"></div>
       <div class="sheet daily dailynv" id="revBox" hidden></div>
+      <div class="sheet daily dailynv" id="domCapa" hidden></div>
       <div class="sheet daily simbox" id="simBox" hidden></div>
       <div class="sheet instr" id="instrBox">
         <h2>Instruções ao candidato</h2>
@@ -20945,7 +20947,7 @@ function renderStart(){
   $("stAcc").textContent=stats.total?Math.round(stats.right/stats.total*100)+"%":"–";
   $("stStreak").textContent=curStreak();
   $("stStreakL").textContent="dias seguidos"+(streak.best?" · recorde "+streak.best:"");
-  renderMeta();
+  renderMeta();try{renderDomCapa()}catch(e){}
   const box=$("dailyBox"),dd=dailyDone();box.classList.remove("dailynv");
   if(dd){
     box.innerHTML='<span class="eyebrow">Desafio do dia · Trilha '+TRACKS[track].n+' · feito</span><h2>Hoje você fez '+dd.hits+'/'+DAILY_N+'</h2><div class="grid10">'+gridHTML(dd.grid)+'</div><div class="sharebox" id="dailyShare"></div><p class="small" style="margin:0">Amanhã tem desafio novo.</p>';
@@ -21389,6 +21391,24 @@ function renderRevBadge(){
     box.innerHTML='<div><span class="eyebrow">Estudo com cartões</span><b>'+n+' cartõe'+(n>1?'s':'')+' para revisar hoje</b></div><button class="btn ghost" type="button" id="revGo">Revisar</button>';
     if(n===1)box.querySelector("b").textContent="1 cartão para revisar hoje";
     box.hidden=false;$("revGo").onclick=()=>{sfx.click();setTab("estudo");startStudy()}}
+}
+/* Domínio na capa: continuar de onde parou, ou apresentar (Premium que nunca abriu / teste grátis) */
+function renderDomCapa(){
+  const el=$("domCapa");if(!el)return;el.hidden=true;if(typeof DOMX==="undefined")return;
+  const d=domLoad(),has=Object.keys(d.r||{}).length>0;
+  const abrir=()=>{setTab("estudo");stAba("d");window.scrollTo(0,0)};
+  if(has){const M=domM(),sc=domScan(M,d),cur=sc.find(x=>x.pode&&x.st.cur);if(!cur)return;
+    if(!domOkT(cur.i,cur.st.cur.k)){el.innerHTML='<div><span class="eyebrow">Domínio · '+esc(M.n)+'</span><b>Você concluiu o teste grátis</b></div><button class="btn ghost" type="button" id="dcGo">Ver Premium</button>';
+      el.hidden=false;$("dcGo").onclick=()=>{sfx.click();openPremium(DOMWHY_T)};return}
+    el.innerHTML='<div><span class="eyebrow">Domínio · '+esc(M.n)+'</span><b></b></div><button class="btn ghost" type="button" id="dcGo">Continuar</button>';
+    el.querySelector("b").textContent=cur.a.n+" · "+cur.st.cur.nome;
+    el.hidden=false;$("dcGo").onclick=()=>{sfx.click();show("dom");domOpenSubj(cur.i)};return}
+  let visto=false,no=false;try{visto=localStorage.getItem("gm-dom-visto")==="1";no=+(localStorage.getItem("gm-dom-capa-no")||0)>Date.now()}catch(e){}
+  if(visto||no)return;
+  const pr=domPode();
+  el.innerHTML='<div><span class="eyebrow">'+(pr?'Incluído no seu Premium':'Novo · grátis para testar')+'</span><b>'+(pr?'Domínio: 10 assuntos por matéria, com níveis e discursivas':'Domínio: o 1º assunto de cada matéria liberado')+'</b><button class="linkbtn" type="button" id="dcNo" style="justify-self:start">Agora não</button></div><button class="btn ghost" type="button" id="dcGo">'+(pr?'Conhecer':'Experimentar')+'</button>';
+  el.hidden=false;$("dcGo").onclick=()=>{sfx.click();abrir()};
+  $("dcNo").onclick=()=>{try{localStorage.setItem("gm-dom-capa-no",Date.now()+7*864e5)}catch(e){}el.hidden=true};
 }
 /* guia da primeira visita: 3 passos, uma vez por aparelho */
 const GD_K="gm-guide",GD=[
@@ -22052,6 +22072,10 @@ async function domSync(){
 }
 function domVisible(){return true}
 var DOMWHY="O Domínio é exclusivo do Premium: trilhas por matéria com 10 assuntos, níveis Amador, Profissional e Expert e questão discursiva com espelho de correção.";
+/* degustação: sem Premium, libera o 1º assunto de cada matéria nos níveis Amador e Profissional */
+var DOMWHY_T="Você chegou ao fim do teste grátis do Domínio. Com o Premium, libera os 10 assuntos de cada matéria, o nível Expert e as discursivas com espelho de correção.";
+function domTeste(){return !domPode()}
+function domOkT(i,k){return !domTeste()||(i===0&&k!=="e")}
 function domPode(){if(DOMV.admin)return true;if(!user||!PL.loaded||!PL.premium)return false;try{return !plVenceu()}catch(e){return true}}
 /* Sorteio: cada usuário recebe, por assunto e nível, 20 questões sorteadas entre as fixas e a reserva (x). O sorteio fica salvo no progresso (d.s) quando ele começa o nível. */
 var DOM_N=20,DOMSEED=null;
@@ -22110,7 +22134,7 @@ function domRender(){
   if(!domVisible()){box.hidden=true;stAplica(false);return}
   stAplica(true);const pode=domPode();if(pode&&user&&sb&&!(DOMS.uid===user.id&&DOMS.ok))domSync();
   const d=domLoad();
-  let h=pode?'':'<div class="dmlock"><span class="dmlockic" aria-hidden="true">'+DOMI.lock+'</span><div class="dmmsg"><b>Domínio é exclusivo do Premium</b><span class="small">Trilhas por matéria com 10 assuntos, níveis Amador, Profissional e Expert e uma questão discursiva com espelho de correção em cada assunto.</span></div><button class="btn money" type="button" id="dmPrem">Conhecer o Premium</button></div>';
+  let h=pode?'':'<div class="dmlock"><span class="dmlockic" aria-hidden="true">🎁</span><div class="dmmsg"><b>Experimente o Domínio grátis</b><span class="small">O assunto 1 de cada matéria está liberado nos níveis Amador e Profissional. Com o Premium, você libera os 10 assuntos, o nível Expert e as discursivas com espelho de correção.</span></div><button class="btn ghost" type="button" id="dmPrem">Conhecer o Premium</button></div>';
   DOMX.forEach((M,k)=>{if(!domVe(M))return;
     const sc=domScan(M,d),ab=sc.filter(x=>x.st.abre).length,cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
     const deg=Math.round(ab/M.a.length*360);
@@ -22120,7 +22144,7 @@ function domRender(){
   if(pode)h+='<p class="small" style="margin:0">'+(user?(DOMS.ok&&DOMS.uid===user.id?"Seu progresso fica salvo na sua conta.":"Sincronizando seu progresso com a conta…"):"Seu progresso fica salvo só neste aparelho. Entre na sua conta para não perder nada.")+'</p>';
   box.innerHTML=h;
   box.querySelectorAll(".dmcard").forEach(b=>{const M=DOMX[+b.dataset.domm],sc=domScan(M,d),cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
-    if(!pode){b.classList.add("lockd");b.querySelector(".dmring").innerHTML=DOMI.lock;b.querySelector(".dmring").style.background="var(--lockbg)";b.querySelector(".dmtx .small").textContent="10 assuntos · 600 questões · 10 discursivas";b.onclick=()=>{sfx.click();openPremium(DOMWHY)};return}
+    if(!pode){const s0=sc[0],c0=s0&&s0.st.cur;b.querySelector(".dmtx .small").textContent="Grátis: "+M.a[0].n+(c0&&c0.k!=="e"?" · "+c0.nome:s0&&s0.st.abre?" · concluído no teste":"");b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)};return}
     b.querySelector(".dmtx .small").textContent=cur?("Agora: "+cur.a.n+(cur.st.cur?" · "+cur.st.cur.nome:"")):"Tudo concluído";
     b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)}});
   if($("dmPrem"))$("dmPrem").onclick=()=>{sfx.click();openPremium(DOMWHY)};
@@ -22128,7 +22152,7 @@ function domRender(){
 function domView(v){$("domMapV").hidden=v!=="map";$("domSubjV").hidden=v!=="subj";$("domPlay").hidden=v!=="play";window.scrollTo(0,0)}
 var DOMX_OFF=[.12,.86,.16,.82,.1,.88,.18,.84,.14,.9,.12,.8];
 function domOpenMap(m){
-  if(!domPode()){openPremium(DOMWHY);return}
+  const TT=domTeste();
   if(DOMX[m]&&!domVe(DOMX[m]))m=0;
   if(DOMX[m]){DOMV.m=m;try{localStorage.setItem("gm-dom-k",DOMX[m].k)}catch(e){}}
   DOMR=null;show("dom");domView("map");
@@ -22136,16 +22160,18 @@ function domOpenMap(m){
   let h='<div class="dmtop"><button class="dmback" type="button" id="dmBackE" aria-label="Voltar ao Estudo">‹</button><div><span class="eyebrow">Domínio</span><h1>'+M.n+'</h1></div></div>'+
     '<div class="chips" role="group" aria-label="Matéria">'+DOMX.map((x,k)=>domVe(x)?'<button type="button" class="chipbtn" data-domm="'+k+'" aria-pressed="'+(k===DOMV.m)+'">'+x.n.replace("Direito ","").replace("Legislação Especial","Legislação")+'</button>':'').join("")+'</div>'+
     '<div class="dmprog"><div class="sbar"><i style="width:'+Math.round(ab/M.a.length*100)+'%"></i></div><span class="small mono">'+ab+' de '+M.a.length+' assuntos</span></div>'+
+    (TT?'<p class="small dmtrial" style="margin:0">🎁 <b>Teste grátis:</b> o assunto 1, nos níveis Amador e Profissional. Os outros assuntos, o Expert e as discursivas são do Premium.</p>':'')+
     '<div class="dmap" id="dmMap"><svg class="dmline" id="dmLine" aria-hidden="true"></svg>';
   let lockShown=false;
   sc.forEach((x,k)=>{
     const st=x.st,deg=Math.round(st.feitas/Math.max(1,st.total)*360);let sub="";
-    if(x.cls==="lock"){sub=lockShown?"":"abre no Profissional";lockShown=true}
+    if(TT&&k>0){x={...x,cls:"lock",pode:true,prem:true};sub=k===1?"💎 Premium":""}
+    else if(x.cls==="lock"){sub=lockShown?"":"abre no Profissional";lockShown=true}
     else if(x.cls==="trophy")sub="Troféu";
     else if(x.cls==="cur"){const c=st.cur;sub=c?(c.feitas<c.n?c.nome+" · faltam "+(c.n-c.feitas):c.nome+" · "+Math.round(c.acc*100)+"%"):""}
     else{const top=[...st.lv].reverse().find(l=>l.ok&&l.n);sub=(top?top.nome:"")+(st.cur?" · agora "+st.cur.nome:"")}
     const icon=DOMI[{lock:"lock",trophy:"trophy",cur:"play",done:"check"}[x.cls]];
-    h+='<div class="dmnode '+x.cls+'" style="--x:'+DOMX_OFF[k%DOMX_OFF.length]+'"><button type="button" class="dmbtn" data-i="'+k+'"'+(x.pode?'':' disabled')+' aria-label="'+(k+1)+'. '+x.a.n.replace(/"/g,"")+'"><span class="dmo" style="background:'+(x.cls==="lock"?"transparent":'conic-gradient(var(--money) '+deg+'deg,var(--line) 0)')+'"><span class="dmi">'+icon+'</span></span></button><b>'+(k+1)+'. '+x.a.n+'</b>'+(sub?'<span class="mono small">'+sub+'</span>':'')+'</div>';
+    h+='<div class="dmnode '+x.cls+'" style="--x:'+DOMX_OFF[k%DOMX_OFF.length]+'"><button type="button" class="dmbtn" data-i="'+k+'"'+(x.prem?' data-prem="1"':'')+(x.pode?'':' disabled')+' aria-label="'+(k+1)+'. '+x.a.n.replace(/"/g,"")+'"><span class="dmo" style="background:'+(x.cls==="lock"?"transparent":'conic-gradient(var(--money) '+deg+'deg,var(--line) 0)')+'"><span class="dmi">'+icon+'</span></span></button><b>'+(k+1)+'. '+x.a.n+'</b>'+(sub?'<span class="mono small">'+sub+'</span>':'')+'</div>';
   });
   h+='</div>';
   const temProg=sc.some(x=>x.st.feitas>0)||Object.keys(d.disc||{}).some(k=>domDiscM(k)===M.k);
@@ -22154,7 +22180,7 @@ function domOpenMap(m){
   if(temProg){$("dmZera").onclick=()=>{sfx.click();$("dmZConf").hidden=false;$("dmZera").hidden=true};$("dmZNao").onclick=()=>{sfx.click();$("dmZConf").hidden=true;$("dmZera").hidden=false};$("dmZSim").onclick=()=>{sfx.click();domZerar(DOMV.m)}}
   $("dmBackE").onclick=()=>{sfx.click();domBack(true)};
   v.querySelectorAll("[data-domm]").forEach(b=>b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)});
-  v.querySelectorAll(".dmbtn").forEach(b=>b.onclick=()=>{sfx.click();domOpenSubj(+b.dataset.i)});
+  v.querySelectorAll(".dmbtn").forEach(b=>b.onclick=()=>{sfx.click();if(b.dataset.prem){openPremium(DOMWHY_T);return}domOpenSubj(+b.dataset.i)});
   requestAnimationFrame(domLine);
 }
 function domLine(){
@@ -22169,6 +22195,7 @@ function domLine(){
 }
 addEventListener("resize",()=>{if(!$("domMapV").hidden)domLine()});
 function domOpenSubj(i){
+  if(!domOkT(i,"a")){openPremium(DOMWHY_T);return}
   const M=domM(),d=domLoad(),sc=domScan(M,d),x=sc[i];if(!x||!x.pode)return;
   DOMR=null;show("dom");domView("subj");
   const st=x.st,a=x.a,c=st.cur||[...st.lv].reverse().find(l=>l.n)||st.lv[0];
@@ -22183,14 +22210,16 @@ function domOpenSubj(i){
   let h='<div class="dmtop"><button class="dmback" type="button" id="dmBackM" aria-label="Voltar ao caminho">‹</button><div><span class="eyebrow">Assunto '+(i+1)+' de '+M.a.length+'</span><h1></h1></div></div>'+
     '<div class="sheet dmhero"><span class="dmbig" style="background:conic-gradient(var(--money) '+deg+'deg,var(--line) 0)"><span><b>'+c.feitas+'/'+c.n+'</b><span class="small">'+c.nome+'</span></span></span><div class="dmmsg"><b>'+(st.cur?(c.feitas>=c.n*.7?"Você está quase lá":"Bora avançar"):"Assunto dominado")+'</b><span class="small">'+msg+'</span>'+(c.feitas?'<span class="mono small ok">acerto atual '+Math.round(c.acc*100)+'%</span>':'')+'</div></div>'+
     '<div class="dmtiles">'+tiles+'</div>'+
-    (st.cur?'<button type="button" class="dmplay" id="dmPlay">'+DOMI.play.replace(/28/g,"22")+' Rodada de 10 questões</button>':'')+
+    (st.cur?(domOkT(i,st.cur.k)?'<button type="button" class="dmplay" id="dmPlay">'+DOMI.play.replace(/28/g,"22")+' Rodada de 10 questões</button>':'<button type="button" class="dmplay" id="dmPremT">💎 O nível Expert é do Premium</button>'):'')+
     (errs.length?'<div class="sheet dmrev"><span class="eyebrow">Para revisar</span><ul id="dmErr"></ul></div>':'')+
-    '<div class="sheet dmdisc'+(a.d&&st.abre?" on":"")+'"><span class="dmpen">'+DOMI.pen+'</span><span class="dmtx"><b>Discursiva do assunto</b><span class="small">'+(!a.d?"Em breve":!st.abre?"Abre quando você chegar a Profissional":dr?"Feita · "+dr.c.filter(Boolean).length+" de "+dr.c.length+" itens":"8 linhas, com espelho de correção")+'</span></span>'+(a.d&&st.abre?'<button type="button" class="btn" id="dmDisc">'+(dr?"Refazer":"Escrever")+'</button>':DOMI.lock.replace(/22/g,"18"))+'</div>';
+    '<div class="sheet dmdisc'+(a.d&&st.abre?" on":"")+'"><span class="dmpen">'+DOMI.pen+'</span><span class="dmtx"><b>Discursiva do assunto</b><span class="small">'+(!a.d?"Em breve":!st.abre?"Abre quando você chegar a Profissional":dr?"Feita · "+dr.c.filter(Boolean).length+" de "+dr.c.length+" itens":"8 linhas, com espelho de correção")+'</span></span>'+(a.d&&st.abre?(domTeste()?'<button type="button" class="btn ghost" id="dmDiscT">💎 Premium</button>':'<button type="button" class="btn" id="dmDisc">'+(dr?"Refazer":"Escrever")+'</button>'):DOMI.lock.replace(/22/g,"18"))+'</div>';
   const v=$("domSubjV");v.innerHTML=h;v.querySelector("h1").textContent=a.n;
   if(errs.length){const ul=$("dmErr");errs.forEach(id=>{const li=document.createElement("li"),t=document.createElement("span"),n=document.createElement("b");const q=Q[id].t;t.textContent=q.length>70?q.slice(0,68)+"…":q;const e=d.r[id][1]-d.r[id][0];n.textContent="errou "+e+"x";li.appendChild(t);li.appendChild(n);ul.appendChild(li)})}
   $("dmBackM").onclick=()=>{sfx.click();domOpenMap(DOMV.m)};
   if($("dmPlay"))$("dmPlay").onclick=()=>{sfx.click();domStart(i)};
   if($("dmDisc"))$("dmDisc").onclick=()=>{sfx.click();domDisc(i)};
+  if($("dmDiscT"))$("dmDiscT").onclick=()=>{sfx.click();openPremium(DOMWHY_T)};
+  if($("dmPremT"))$("dmPremT").onclick=()=>{sfx.click();openPremium(DOMWHY_T)};
 }
 function domDiscBtn(i,pode,st,d){
   const a=domM().a[i];if(!pode)return"";
@@ -22201,6 +22230,7 @@ function domDiscBtn(i,pode,st,d){
   return'<button type="button" class="domdisc" data-disc="'+i+'">✍ Fazer a discursiva</button>';
 }
 function domDisc(i){
+  if(domTeste()){openPremium(DOMWHY_T);return}
   const a=domM().a[i],d=domLoad(),r=d.disc&&d.disc[domDK(i)];DOMR={i,m:DOMV.m,disc:true};
   show("dom");domView("play");["domCard","domEnd"].forEach(id=>$(id).hidden=true);$("domDisc").hidden=false;
   $("domTitle").textContent=a.n+" · Discursiva";$("domProg").textContent="";$("domBar").style.width="0%";
@@ -22229,6 +22259,7 @@ function ddSave(){
 }
 function domStart(i){
   const a=domM().a[i],d=domLoad(),st=domState(d,a);if(!st.cur)return;
+  if(!domOkT(i,st.cur.k)){openPremium(DOMWHY_T);return}
   if(domFixa(d,a,st.cur.k))domSave(d);
   const ids=domSet(d,a,st.cur.k);
   const nunca=shuffle(ids.filter(id=>!d.r[id])),erradas=shuffle(ids.filter(id=>d.r[id]&&d.r[id][2]!==1)),certas=ids.filter(id=>d.r[id]&&d.r[id][2]===1).sort((x,y)=>d.r[x][0]-d.r[y][0]);
