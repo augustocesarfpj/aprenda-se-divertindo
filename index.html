@@ -21300,15 +21300,15 @@ async function refLoad(){
   REF.loading=false;renderRef();
 }
 function renderRef(){
-  const el=$("refBox");if(!el)return;const d=REF.data,I=PREMIUM.ind;
+  const el=$("refBox");if(!el)return;const d=REF.data,I=Object.assign({},PREMIUM.ind,{ativa:false}); /* indique e ganhe pausado: só aparece para quem já tem saldo ou saque */
   const temSaldo=d&&(+d.a_liberar>0||+d.disponivel>0||+d.em_saque>0||(d.saques||[]).length);
   if(!user||!PREMIUM.loaded||!d||(!I.ativa&&!temSaldo)){el.hidden=true;return}
   el.hidden=false;
   const podeSacar=+d.disponivel>=I.minimo&&!(+d.em_saque>0);
-  let h='<div class="plan"><b>🎁 Indique e ganhe '+fmtBRL(I.valor)+' por pagamento</b>'
+  let h='<div class="plan"><b>'+(I.ativa?'🎁 Indique e ganhe '+fmtBRL(I.valor)+' por pagamento':'🎁 Suas indicações')+'</b>'
     +(I.ativa?'<span class="usage">Cada amigo que assinar o Premium pelo seu link rende '+fmtBRL(I.valor)+' para você a cada pagamento dele (mensal, trimestral, semestral ou anual), enquanto ele mantiver a assinatura. As comissões fecham no dia 30 e são liberadas no dia 5 do mês seguinte. Saque a partir de '+fmtBRL(I.minimo)+'. Promoção por tempo limitado'+(I.fim?', até '+fmtDate(I.fim):'')+'.</span>'
       +(d.codigo?'<div class="reflink"><input type="text" id="refUrl" readonly aria-label="Seu link de indicação"><button class="btn" type="button" id="refCopy">Copiar link</button>'+(navigator.share?'<button class="btn ghost" type="button" id="refShare">Compartilhar</button>':'')+'</div><p class="small" id="refMsg" role="status" style="margin:0"></p>':'')
-      :'<span class="usage">A promoção de indicação terminou, mas os amigos que você já indicou continuam rendendo enquanto mantiverem a assinatura.</span>')
+      :'<span class="usage">O programa de indicação está pausado. Os amigos que você já indicou continuam rendendo enquanto mantiverem a assinatura.</span>')
     +'<div class="refstats"><span><b>'+(d.indicados||0)+'</b> indicados</span><span><b>'+(d.assinantes||0)+'</b> assinantes</span><span><b>'+fmtBRL(d.a_liberar)+'</b> a liberar'+(d.proxima_liberacao?' ('+fmtDate(d.proxima_liberacao)+')':'')+'</span><span><b>'+fmtBRL(d.disponivel)+'</b> disponível</span>'+(+d.em_saque>0?'<span><b>'+fmtBRL(d.em_saque)+'</b> em saque</span>':'')+(+d.recebido>0?'<span><b>'+fmtBRL(d.recebido)+'</b> recebido</span>':'')+'</div>';
   if(REF.saque&&podeSacar)h+='<form class="refsaque" id="refForm"><label class="small" for="refKey">Sua chave Pix para receber '+fmtBRL(d.disponivel)+'</label><input type="text" id="refKey" maxlength="140" required autocomplete="off" placeholder="CPF, e-mail, celular ou chave aleatória"><div class="row"><button class="btn money" type="submit" id="refGo">Confirmar saque</button><button class="btn ghost" type="button" id="refNo">Cancelar</button></div><span class="usage">Os saques são pagos no dia 5.</span></form>';
   else h+='<div class="row"><button class="btn'+(podeSacar?' money':' ghost')+'" type="button" id="refSaque"'+(podeSacar?'':' disabled')+'>Solicitar saque</button></div>'+(!podeSacar&&!(+d.em_saque>0)?'<span class="usage">O saque fica liberado quando o saldo disponível chegar a '+fmtBRL(I.minimo)+'.</span>':'')+(+d.em_saque>0?'<span class="usage">Seu pedido de saque de '+fmtBRL(d.em_saque)+' será pago no próximo dia 5.</span>':'');
