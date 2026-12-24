@@ -500,6 +500,16 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
 .acctpanel .who b{font-size:1.15rem;overflow-wrap:anywhere}
 .acctpanel .who span{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
 .acctpanel .acts{display:flex;gap:8px;flex-wrap:wrap}
+/* conta nova (por enquanto só administradores): #start.cnova */
+.cn-only{display:none!important}
+#start.cnova .cn-only{display:block!important}
+.subjdet summary,.cfgbox summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;list-style-position:inside}
+.subjdet summary{display:list-item;padding:10px 0}
+.subjdet[open] summary{margin-bottom:8px}
+.cfgbox summary{display:list-item;font-family:var(--f-display);font-size:1.1rem;padding:4px 0}
+.cfgin{display:grid;gap:12px;margin-top:12px}
+.cfgin .acts{display:flex;gap:8px;flex-wrap:wrap}
+#start.cnova #btnDelete{background:transparent;color:var(--dropout);border:1.5px solid var(--dropout)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(4,1fr);background:var(--sheet);border-top:1.5px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(10,14,24,.06)}
 .tabbar .tab{display:grid;justify-items:center;gap:3px;background:none;border:0;color:var(--muted);font:inherit;font-size:.82rem;font-weight:600;padding:6px 4px;border-radius:10px;cursor:pointer;min-height:52px}
 .tabbar .tab svg{width:24px;height:24px}
@@ -648,7 +658,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <h2>Sua conta</h2>
     </div>
     <div class="sheet panel acctpanel" id="acct"><p class="small" style="margin:0">Conectando à sua conta…</p></div>
-  <div class="sheet panel">
+  <div class="sheet panel" id="perfPanel">
     <div class="row" style="justify-content:space-between">
       <h2>Seu desempenho</h2>
       <button class="iconbtn" id="resetStats">Zerar desempenho</button>
@@ -659,6 +669,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <div class="stat"><b id="stAcc">–</b><span>de acertos</span></div>
       <div class="stat"><b id="stStreak">0</b><span id="stStreakL">dias seguidos</span></div>
     </div>
+    <details class="cn-only subjdet" id="subjDet"><summary>Ver por matéria <span class="small">· piores primeiro</span></summary></details>
     <div class="bars" id="subjBars"></div>
     <div class="row" id="resetConfirm" hidden>
       <span class="small">Zerar seu desempenho (maior prêmio, provas, acertos, sequência e questões já vistas)? Se estiver logado, vale para todos os seus aparelhos. O ranking, o Domínio e os simulados não mudam.</span>
@@ -666,6 +677,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <button class="iconbtn" id="resetNo">Cancelar</button>
     </div>
   </div>
+  <details class="sheet panel cn-only cfgbox" id="cfgBox"><summary>Configurações</summary><div class="cfgin" id="cfgIn"></div></details>
   <p class="small foot"><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos de uso</a> · Jogo gratuito, prêmios fictícios.</p>
   </div>
 
@@ -20888,12 +20900,16 @@ function renderStart(){
     $("btnDaily").onclick=()=>{sfx.click();newDaily()};
   }
   const b=$("subjBars");b.innerHTML="";
-  trackSubs().forEach(k=>{
+  const pctOf=k=>{const s=stats.subj[k];return s&&s.t?s.r/s.t:2};
+  const cn=CONTA_NOVA&&user;let semDados=0;
+  (cn?[...trackSubs()].sort((x,y)=>pctOf(x)-pctOf(y)):trackSubs()).forEach(k=>{
     const s=stats.subj[k];const p=s&&s.t?Math.round(s.r/s.t*100):null;
+    if(cn&&p==null){semDados++;return}
     const r=document.createElement("div");r.className="bar";
     r.innerHTML='<span></span><i><u style="width:'+(p||0)+'%"></u></i><span class="mono">'+(p==null?"–":p+"%")+'</span>';
     r.firstChild.textContent=SUBJ[k];b.appendChild(r);
   });
+  if(cn&&semDados){const n=document.createElement("p");n.className="small";n.style.margin="4px 0 0";n.textContent=(semDados===trackSubs().length?"Jogue uma prova para ver seu desempenho por matéria (":"Mais ")+semDados+(semDados>1?" matérias":" matéria")+" ainda sem partidas"+(semDados===trackSubs().length?").":".");b.appendChild(n)}
   updatePool();
   renderStudyBox();
   renderSimBox();
@@ -21549,6 +21565,7 @@ async function setUser(u){
       if(lastResult&&!lastResult.saved)cloudSave(lastResult);
     }catch(e){}
   }
+  CONTA_NOVA=false;
   REF.data=null;REF.saque=false;REF.msg="";PL.loaded=false;
   studyReset();renderAcct();renderStudyBox();renderAnonInfo();SIM.info={};renderSimBox();if(user)loadStudy(true);plLoad();if(user)refClaim().then(refLoad);
   DL.list=null;DL.t=0;dlLoad(true);CP.list=null;CP.t=0;CP.off=false;campLoad(true);RK.list=null;RK.sel=null;RK.rows=null;RK.champs=null;RK.err=null;RK.msg="";RK.inv=false;RK.leave=false;RK.mng=false;RK.del=false;RK.week=0;renderRanking();setTimeout(handleInvite,0);setTimeout(handleCampInvite,400);
@@ -21598,20 +21615,40 @@ async function cloudSave(r){
   pushProgress();
 }
 function renderAcct(){
-  const a=$("acct");
+  const a=$("acct");{const ci=$("cfgIn");if(ci)ci.querySelectorAll(".acts,.accnote").forEach(e=>e.remove())}
   if(!sb){a.innerHTML='<p class="small" style="margin:0">As contas estão indisponíveis no momento. Seu histórico continua salvo neste aparelho.</p>';return}
   if(user){
-    a.innerHTML='<div class="who"><b></b><span></span><span>Progresso, partidas e estudo salvos na conta.</span></div><div id="planBox" hidden></div><div id="refBox" hidden></div><div class="acts"><button class="btn ghost" type="button" id="btnPass">Trocar senha</button><button class="btn ghost" type="button" id="btnLogout">Sair da conta</button><button class="btn danger" type="button" id="btnDelete">Excluir conta</button></div><p class="small" style="margin:0">Excluir apaga para sempre seu nome, e-mail, progresso, partidas e estudo.</p>';
+    a.innerHTML='<div class="who"><b></b><span></span><span>Progresso, partidas e estudo salvos na conta.</span></div><div id="planBox" hidden></div><div id="refBox" hidden></div><div class="acts"><button class="btn ghost" type="button" id="btnPass">Trocar senha</button><button class="btn ghost" type="button" id="btnLogout">Sair da conta</button><button class="btn danger" type="button" id="btnDelete">Excluir conta</button></div><p class="small accnote" style="margin:0">Excluir apaga para sempre seu nome, e-mail, progresso, partidas e estudo.</p>';
     a.querySelector(".who b").textContent=perfil?perfil.nome:"Sua conta";a.querySelector(".who span").textContent=user.email||"";
     $("btnLogout").onclick=async()=>{sfx.click();try{await sb.auth.signOut()}catch(e){}setUser(null)};
     $("btnPass").onclick=()=>{sfx.click();openNewPass();$("npTitle").textContent="Trocar sua senha";$("npTitle").previousElementSibling.textContent="Sua conta"};
     renderPlan();renderRef();
     $("btnDelete").onclick=()=>{sfx.click();$("delMsg").textContent="";$("delMsg").className="small";$("delYes").disabled=false;$("ovDelete").hidden=false};
-    const uid=user.id;sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid&&!a.querySelector("#admLink")){const l=document.createElement("a");l.id="admLink";l.className="btn ghost";l.href="admin.html";l.textContent="Administração";l.style.textDecoration="none";a.querySelector(".acts").prepend(l)}},()=>{});
+    const uid=user.id;sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){if(!CONTA_NOVA){CONTA_NOVA=true;applyConta();if(!$("start").hidden)renderStart()}if(!$("admLink")){const ac=document.querySelector("#acct .acts,#cfgIn .acts");if(ac){const l=document.createElement("a");l.id="admLink";l.className="btn ghost";l.href="admin.html";l.textContent="Administração";l.style.textDecoration="none";ac.prepend(l)}}}},()=>{});
   }else{
     a.innerHTML=delNotice?'<span>Sua conta e seus dados foram excluídos.</span><div class="acts"><button class="btn" type="button" id="btnLogin">Criar nova conta</button></div>'
       :'<span>Crie uma conta grátis para salvar seu progresso em qualquer aparelho e liberar o módulo de estudo.</span><div class="acts"><button class="btn" type="button" id="btnLogin">Entrar ou criar conta</button></div>';
     $("btnLogin").onclick=()=>{sfx.click();openAuth("in")};
+  }
+  applyConta();
+}
+/* conta nova: só administradores, por enquanto */
+var CONTA_NOVA=false;
+function applyConta(){
+  const on=CONTA_NOVA&&!!user,st=$("start"),pp=$("perfPanel"),ci=$("cfgIn"),bars=$("subjBars"),rs=$("resetStats"),rc=$("resetConfirm"),a=$("acct");
+  if(!st||!pp||!ci)return;
+  st.classList.toggle("cnova",on);
+  if(on){
+    $("subjDet").appendChild(bars);
+    const ac=a.querySelector(".acts"),nt=a.querySelector(".accnote");
+    if(ac)ci.prepend(ac);if(nt)ac?ac.after(nt):ci.prepend(nt);
+    ci.append(rs,rc);rs.className="btn ghost";
+  }else{
+    pp.insertBefore(bars,rc.parentNode===pp?rc:null);
+    const ac=ci.querySelector(".acts"),nt=ci.querySelector(".accnote");
+    if(ac)a.appendChild(ac);if(nt)a.appendChild(nt);
+    const hr=pp.querySelector(".row");if(hr&&rs.parentNode!==hr){hr.appendChild(rs);rs.className="iconbtn"}
+    if(rc.parentNode!==pp)pp.appendChild(rc);
   }
 }
 function setAuthMode(m){
