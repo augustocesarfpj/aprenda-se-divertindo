@@ -8,7 +8,7 @@ Jogo de perguntas de concursos públicos em 30 níveis, até R$ 1 milhão (fict�
 - Ajudas: pular, eliminar duas, turma, professor e resposta de risco
 - Módulo de estudo (só com conta): cartões “Sei / Não sei” e “Acertei / Errei”, com repetição espaçada, meta diária e alerta de falsa certeza
 
-Tudo fica em um único `index.html`, sem servidor. O progresso é salvo no navegador de cada jogador.
+O jogo é o `index.html`, sem servidor; o banco de questões fica em `questoes.js`, carregado logo depois que a capa abre (a ordem das linhas define o id de cada questão: só acrescente no fim e atualize `QS_VER` no `index.html`). O progresso é salvo no navegador de cada jogador.
 
 ## Banco de dados (Supabase)
 

@@ -20,6 +20,15 @@ self.addEventListener("fetch", e => {
   if (u.origin !== location.origin && !fonte) return;
   if (u.pathname.endsWith("/admin.html")) return;
 
+  // banco de questões: o endereço muda a cada versão (questoes.js?v=...), então a cópia salva vale até mudar
+  if (u.pathname.endsWith("/questoes.js")) {
+    e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
+      if (res.ok) { const cp = res.clone(); caches.open(VER).then(c => c.keys().then(ks => Promise.all(ks.filter(k => k.url.includes("/questoes.js") && k.url !== r.url).map(k => c.delete(k)))).then(() => c.put(r, cp))); }
+      return res;
+    })));
+    return;
+  }
+
   if (fonte || u.pathname.includes("/icones/")) {
     e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
       if (res.ok || res.type === "opaque") { const cp = res.clone(); caches.open(VER).then(c => c.put(r, cp)); }
