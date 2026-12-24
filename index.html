@@ -97,6 +97,12 @@ h1 em{font-style:normal;color:var(--money)}
 .track[aria-pressed="true"] span{color:var(--sheet);opacity:.8}
 .daily{padding:18px 20px;display:grid;gap:12px;border:2px solid var(--ink)}
 .daily h2{font-family:var(--f-display);font-weight:800;font-size:1.35rem;margin:0;letter-spacing:-.01em}
+.metabox ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.metabox li{display:flex;align-items:center;gap:10px}
+.metabox li i{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:.75rem;color:var(--sheet)}
+.metabox li.ok i{background:var(--money);border-color:var(--money)}
+.metabox li.ok span{text-decoration:line-through;opacity:.7}
+.metabox li small{margin-left:auto;font-family:var(--f-mono)}
 .grid10{display:flex;flex-wrap:wrap;gap:6px}
 .grid10 i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--f-mono);font-size:.72rem;color:var(--sheet)}
 .grid10 i.ok{background:var(--money)} .grid10 i.bad{background:var(--dropout)}
@@ -547,6 +553,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
     </div>
 
     <div style="display:grid;gap:14px">
+      <div class="sheet daily metabox" id="metaBox"></div>
       <div class="sheet daily" id="dailyBox"></div>
       <div class="sheet daily simbox" id="simBox" hidden></div>
       <div class="sheet instr">
@@ -703,6 +710,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <div class="grid10" id="dailyGrid" hidden></div>
       <p class="small" id="endPts" style="margin:0;font-weight:700;color:var(--money)" hidden></p>
       <span class="streak" id="endStreak"></span>
+      <p class="small" id="endMeta" style="margin:0;font-weight:700" hidden></p>
       <p class="small" id="endCloud" style="margin:0" hidden></p>
       <div class="row" id="endDuelAct" hidden></div>
     </div>
@@ -19821,6 +19829,37 @@ let streak={last:null,cur:0,best:0};try{const s=JSON.parse(localStorage.getItem(
 function curStreak(){return streak.last===dayKey()||streak.last===yesterdayKey()?streak.cur:0}
 function bumpStreak(){const t=dayKey();if(streak.last===t)return;streak.cur=streak.last===yesterdayKey()?streak.cur+1:1;streak.last=t;streak.best=Math.max(streak.best||0,streak.cur);try{localStorage.setItem(STK,JSON.stringify(streak))}catch(e){}}
 function streakLine(){const n=curStreak();return n<=1?"Primeiro dia da sua sequência. Volte amanhã para manter.":n+" dias seguidos estudando. Não quebre a sequência!"}
+/* metas diárias: 1 prova, o desafio do dia e 15 acertos; cumprir as três mantém a sequência de metas */
+const MTK="gm-meta",MSK="gm-meta-stk",META_HITS=15;
+let meta={date:null,provas:0,desafio:0,acertos:0},metaStk={last:null,cur:0,best:0};
+try{const m=JSON.parse(localStorage.getItem(MTK));if(m&&typeof m==="object")meta=Object.assign(meta,m)}catch(e){}
+try{const m=JSON.parse(localStorage.getItem(MSK));if(m&&typeof m==="object")metaStk=Object.assign(metaStk,m)}catch(e){}
+function metaToday(){if(meta.date!==dayKey())meta={date:dayKey(),provas:0,desafio:0,acertos:0};return meta}
+function metaSave(){try{localStorage.setItem(MTK,JSON.stringify(meta));localStorage.setItem(MSK,JSON.stringify(metaStk))}catch(e){}}
+function metaItems(){const m=metaToday();return[
+  {ok:m.provas>=1,t:"Jogar 1 prova até o milhão",n:Math.min(m.provas,1)+"/1"},
+  {ok:m.desafio>=1,t:"Fazer o desafio do dia",n:Math.min(m.desafio,1)+"/1"},
+  {ok:m.acertos>=META_HITS,t:"Acertar "+META_HITS+" questões",n:Math.min(m.acertos,META_HITS)+"/"+META_HITS}]}
+function metaDone(){return metaItems().every(i=>i.ok)}
+function metaCurStk(){return metaStk.last===dayKey()||metaStk.last===yesterdayKey()?metaStk.cur:0}
+function metaAdd(modo,hits){
+  const before=metaDone(),m=metaToday();
+  if(modo==="desafio")m.desafio++;else m.provas++;
+  m.acertos+=hits||0;
+  let fechou=false;
+  if(!before&&metaDone()&&metaStk.last!==dayKey()){metaStk.cur=metaStk.last===yesterdayKey()?metaStk.cur+1:1;metaStk.last=dayKey();metaStk.best=Math.max(metaStk.best||0,metaStk.cur);fechou=true}
+  metaSave();return fechou;
+}
+function metaLine(fechou){
+  if(fechou){const n=metaCurStk();return "Meta do dia cumprida! "+(n>1?n+" dias seguidos batendo a meta.":"Volte amanhã para começar uma sequência.")}
+  if(metaDone())return "";
+  const f=metaItems().filter(i=>!i.ok);return "Meta do dia: falta"+(f.length>1?"m ":" ")+f.map(i=>i.t.charAt(0).toLowerCase()+i.t.slice(1)+" ("+i.n+")").join(" e ")+".";
+}
+function renderMeta(){
+  const box=$("metaBox");if(!box)return;
+  const it=metaItems(),done=it.every(i=>i.ok),n=metaCurStk();
+  box.innerHTML='<span class="eyebrow">Meta do dia'+(n?' · '+n+(n>1?' dias seguidos':' dia')+(metaStk.best>1?' · recorde '+metaStk.best:''):'')+'</span><h2>'+(done?'Meta de hoje cumprida':'Bata as 3 metas de hoje')+'</h2><ul>'+it.map(i=>'<li class="'+(i.ok?'ok':'')+'"><i>'+(i.ok?'✓':'')+'</i><span>'+i.t+'</span><small>'+i.n+'</small></li>').join('')+'</ul><p class="small" style="margin:0">'+(done?'Amanhã tem meta nova. Não quebre a sequência!':n?'Cumpra hoje para manter sua sequência de '+n+(n>1?' dias':' dia')+'.':'Cumpra as três todo dia e monte sua sequência.')+'</p>';
+}
 function gridHTML(g){return g.map((v,i)=>'<i class="'+(v?"ok":"bad")+'" title="Questão '+(i+1)+'">'+(i+1)+'</i>').join("")}
 function dailyText(d){const [y,m,dd]=d.date.split("-");return "Desafio do dia "+dd+"/"+m+" · Trilha "+TRACKS[d.track||track].n+" · Aprenda se Divertindo\n"+d.hits+"/"+DAILY_N+" "+d.grid.map(v=>v?"🟩":"🟥").join("")+"\nConsegue fazer melhor? "+SHARE_URL}
 function shareUI(el,text){
@@ -20793,6 +20832,7 @@ function renderStart(){
   $("stAcc").textContent=stats.total?Math.round(stats.right/stats.total*100)+"%":"–";
   $("stStreak").textContent=curStreak();
   $("stStreakL").textContent="dias seguidos"+(streak.best?" · recorde "+streak.best:"");
+  renderMeta();
   const box=$("dailyBox"),dd=dailyDone();
   if(dd){
     box.innerHTML='<span class="eyebrow">Desafio do dia · Trilha '+TRACKS[track].n+' · feito</span><h2>Hoje você fez '+dd.hits+'/'+DAILY_N+'</h2><div class="grid10">'+gridHTML(dd.grid)+'</div><div class="sharebox" id="dailyShare"></div><p class="small" style="margin:0">Amanhã tem desafio novo.</p>';
@@ -21461,16 +21501,20 @@ function mergeProgress(p){
   else if(s&&s.last&&(!streak.last||s.last>streak.last||(s.last===streak.last&&(s.cur||0)>(streak.cur||0)))){
     streak={last:s.last,cur:s.cur||0,best:Math.max(s.best||0,streak.best||0)};try{localStorage.setItem(STK,JSON.stringify(streak))}catch(e){}ch=true;
   }
+  if(p.meta&&p.meta.date===dayKey()){const m=metaToday();["provas","desafio","acertos"].forEach(k=>{const v=+p.meta[k]||0;if(v>m[k]){m[k]=v;ch=true}})}
+  {const s2=p.metaStk;if(s2&&s2.last&&(!metaStk.last||s2.last>metaStk.last||(s2.last===metaStk.last&&(s2.cur||0)>(metaStk.cur||0)))){metaStk={last:s2.last,cur:s2.cur||0,best:Math.max(s2.best||0,metaStk.best||0)};ch=true}}
+  if(ch)metaSave();
   if(novo){seen.clear();if(Array.isArray(p.seen))p.seen.forEach(i=>{if(Number.isInteger(i))seen.add(i)});saveSeen();ch=true}
   else if(Array.isArray(p.seen)){const n=seen.size;p.seen.forEach(i=>{if(Number.isInteger(i))seen.add(i)});if(seen.size!==n){saveSeen();ch=true}}
   return ch;
 }
 function pushProgress(){
   if(!sb||!user)return;
-  sb.from("perfis").update({progresso:{stats,streak,seen:[...seen]},atualizado_em:new Date().toISOString()}).eq("id",user.id).then(()=>{},()=>{});
+  sb.from("perfis").update({progresso:{stats,streak,seen:[...seen],meta,metaStk},atualizado_em:new Date().toISOString()}).eq("id",user.id).then(()=>{},()=>{});
 }
 function recordResult(modo,premio){
   const resp=S.hist.length,hits=S.hist.filter(h=>h.ok).length;
+  {const fechou=metaAdd(modo,hits),t=metaLine(fechou),el=$("endMeta");if(el){el.textContent=t;el.hidden=!t;el.style.color=fechou?"var(--money)":""}if(fechou)setTimeout(()=>{try{sfx.win()}catch(e){}},600)}
   lastResult={modo,trilha:S.trilha||track,questao_final:Math.min(30,Math.max(1,modo==="desafio"?resp:S.level+1)),premio:Math.min(1000000,Math.max(0,premio|0)),
     acertos:Math.min(40,hits),respondidas:Math.min(40,resp),tempo_seg:gameStart?Math.round((Date.now()-gameStart)/1000):null,saved:false};
   if(sb&&!user&&DEVICE){const {saved,...row}=lastResult;sb.from("partidas_anonimas").insert({...row,aparelho:DEVICE}).then(()=>{},()=>{})}
