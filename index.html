@@ -92,6 +92,8 @@ body::before{content:"";position:fixed;left:0;top:0;bottom:0;width:10px;
 .dailynv{display:flex!important;align-items:center;gap:12px}
 .dailynv>div{display:grid;gap:4px;flex:1;min-width:0}
 .dailynv b{font-size:1rem}
+#start.nova #metaBox,#start.nova #dailyBox,#start.nova #simBox{border:1px solid var(--line)}
+#start.nova .anoninfo{padding:10px 14px;border-radius:10px;background:var(--money-soft);font-size:.9rem;line-height:1.4}
 .cover{display:grid;gap:24px;grid-template-columns:1.25fr 1fr;align-items:start}
 @media (max-width:860px){.cover{grid-template-columns:1fr}}
 .cover-head{display:grid;gap:14px;padding-block:8px}
@@ -20879,7 +20881,7 @@ function renderStart(){
     shareUI($("dailyShare"),dailyText(dd));
   }else if(ISADM){
     box.classList.add("dailynv");
-    box.innerHTML='<div><span class="eyebrow">Desafio do dia</span><b>10 questões, iguais para todos</b></div><button class="btn ghost" id="btnDaily">Jogar</button>';
+    box.innerHTML='<div><span class="eyebrow">Desafio do dia</span><b>10 questões, 1 tentativa</b></div><button class="btn ghost" id="btnDaily">Jogar</button>';
     $("btnDaily").onclick=()=>{sfx.click();newDaily()};
   }else{
     box.innerHTML='<span class="eyebrow">Desafio do dia · Trilha '+TRACKS[track].n+'</span><h2>10 questões, as mesmas para todo mundo desta trilha hoje</h2><p class="small" style="margin:0">Sem ajudas e uma tentativa por dia em cada trilha. Depois, compare seu placar com os amigos.</p><div class="row"><button class="btn money" id="btnDaily">Jogar o desafio de hoje</button></div>';
