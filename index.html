@@ -931,8 +931,8 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
 <!-- limite de partidas sem conta -->
 <div class="ov" id="ovGate" hidden>
   <div class="sheet dialog" role="dialog" aria-modal="true" aria-labelledby="gTitle">
-    <span class="eyebrow">Partidas grátis sem conta</span>
-    <h3 id="gTitle" style="margin:0">Você já jogou suas 2 partidas sem conta</h3>
+    <span class="eyebrow">Partida grátis sem conta</span>
+    <h3 id="gTitle" style="margin:0">Você já jogou sua partida sem conta</h3>
     <p class="small" style="margin:0">Para continuar jogando, crie uma conta grátis. Leva menos de um minuto e você ganha:</p>
     <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">
       <li>partidas ilimitadas em todas as trilhas;</li>
@@ -20291,8 +20291,8 @@ async function finishDuelShow(D){
   }
 }
 
-/* sem conta: só 2 partidas (contadas neste aparelho) */
-const ANON_MAX=2,ANK="gm-anon-games";
+/* sem conta: só 1 partida (contada neste aparelho) */
+const ANON_MAX=1,ANK="gm-anon-games";
 function anonGames(){try{return +localStorage.getItem(ANK)||0}catch(e){return 0}}
 function anonCount(){try{localStorage.setItem(ANK,String(anonGames()+1))}catch(e){}}
 function gateOk(){
@@ -20309,8 +20309,8 @@ function renderAnonInfo(){
     $("anonUp").onclick=()=>{sfx.click();openPremium()};return;
   }
   const r=Math.max(0,ANON_MAX-anonGames());el.hidden=false;
-  el.innerHTML=r?'Sem conta: <b>'+r+' de '+ANON_MAX+'</b> partida'+(r===1?'':'s')+' grátis restante'+(r===1?'':'s')+'. <button class="linkbtn" type="button" id="anonUp">Criar conta</button> para jogar sem limite.'
-    :'Você já usou as '+ANON_MAX+' partidas sem conta. <button class="linkbtn" type="button" id="anonUp">Crie uma conta grátis</button> para continuar jogando.';
+  el.innerHTML=r?(ANON_MAX===1?'Sem conta, você tem <b>1 partida grátis</b>':'Sem conta: <b>'+r+' de '+ANON_MAX+'</b> partida'+(r===1?'':'s')+' grátis restante'+(r===1?'':'s'))+'. <button class="linkbtn" type="button" id="anonUp">Criar conta</button> para jogar sem limite.'
+    :'Você já usou '+(ANON_MAX===1?'sua partida':'as '+ANON_MAX+' partidas')+' sem conta. <button class="linkbtn" type="button" id="anonUp">Crie uma conta grátis</button> para continuar jogando.';
   $("anonUp").onclick=()=>{sfx.click();openAuth("up")};
 }
 $("gUp").onclick=()=>{sfx.click();$("ovGate").hidden=true;openAuth("up")};
