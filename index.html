@@ -57,6 +57,41 @@ body::before{content:"";position:fixed;left:0;top:0;bottom:0;width:10px;
 .eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- capa ---------- */
+/* capa nova (por enquanto só para administradores): #start.nova */
+.nv-only{display:none!important}
+#start.nova .nv-only{display:flex!important}
+#start.nova .nv-hide{display:none!important}
+#start.nova .cover-head{gap:12px;padding-block:4px}
+#start.nova .brandmark{width:44px;border-radius:10px;box-shadow:none}
+#start.nova .cover-head h1{font-size:1.45rem;line-height:1.05;letter-spacing:-.01em}
+#start.nova .cover-head h1 br{display:none}
+#start.nova .cover-head h1 em::before{content:" "}
+#start.nova .sndbtn{margin-left:auto;width:44px;height:44px;padding:0;align-items:center;justify-content:center}
+.sndbtn .snd-x{display:none}.sndbtn[aria-pressed="false"] .snd-x{display:inline}.sndbtn[aria-pressed="false"] .snd-w{display:none}
+#start.nova .nvlede{margin:-6px 0 0;font-size:.95rem;color:var(--muted)}
+.trkpick{align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.trkpick .tp-txt{display:grid;gap:2px;flex:1;min-width:0}
+.trkpick .tp-n{font-family:var(--f-display);font-weight:800;font-size:1.15rem}
+.trkpick .tp-d{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.trkpick .tp-go{color:var(--money);font-weight:700;font-size:.9rem;white-space:nowrap}
+#start.nova #trkWrap:not(.open){display:none!important}
+#start.nova #trkWrap.open{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--sheet);border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);margin:0}
+#start.nova #trkWrap.open .tracks{grid-template-columns:1fr}
+#start.nova #trkWrap.open .track{min-height:56px}
+.nvtrkhead{justify-content:space-between;align-items:center}
+.nvtrkhead b{font-family:var(--f-display);font-size:1.25rem}
+#start.nova #btnStart{flex:1;justify-content:center;min-height:56px;font-size:1.15rem}
+#start.nova .nvlinks{justify-content:space-between;margin-top:-4px}
+#start.nova .nvlinks .linkbtn{min-height:40px}
+#start.nova #instrBox:not(.open),#start.nova #subjPanel:not(.open){display:none}
+.metanv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metanv div{display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:var(--paper);text-align:center}
+.metanv i{width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-style:normal;font-size:.8rem;color:var(--sheet);box-sizing:border-box}
+.metanv .ok i{background:var(--money);border-color:var(--money)}
+.metanv b{font-size:.85rem}.metanv small{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.dailynv{display:flex!important;align-items:center;gap:12px}
+.dailynv>div{display:grid;gap:4px;flex:1;min-width:0}
+.dailynv b{font-size:1rem}
 .cover{display:grid;gap:24px;grid-template-columns:1.25fr 1fr;align-items:start}
 @media (max-width:860px){.cover{grid-template-columns:1fr}}
 .cover-head{display:grid;gap:14px;padding-block:8px}
@@ -530,16 +565,20 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
   <div class="cover tab-jogo">
     <div class="cover-head">
       <div class="brandrow"><svg class="brandmark" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#16203A"/><g transform="translate(1 4)"><path d="M18 100 V84 H38 V68 H58 V52 H78 V36 H100 V100 Z" fill="#4CC98B"/><circle cx="89" cy="21" r="10" fill="#E9B23B"/></g></svg>
-      <h1>Aprenda<br><em>se divertindo</em></h1></div>
-      <p class="lede">Questões de concursos e do Enem. Cada acerto sobe um degrau até R$ 1 milhão. Errou, leva metade. Ficou em dúvida, pare e leve o que já ganhou.</p>
-      <div style="display:grid;gap:8px;margin-top:4px">
-        <span class="eyebrow">Escolha sua trilha</span>
+      <h1>Aprenda<br><em>se divertindo</em></h1><button class="iconbtn nv-only sndbtn" type="button" id="btnSound2" aria-label="Som ligado" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="snd-w" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/><path class="snd-x" d="M16 9l5 6M21 9l-5 6"/></svg></button></div>
+      <p class="lede nv-only nvlede">Questões de concurso valendo até R$ 1 milhão.</p>
+      <button class="trkpick nv-only" type="button" id="trackPick" aria-haspopup="dialog"></button>
+      <p class="lede nv-hide">Questões de concursos e do Enem. Cada acerto sobe um degrau até R$ 1 milhão. Errou, leva metade. Ficou em dúvida, pare e leve o que já ganhou.</p>
+      <div style="display:grid;gap:8px;margin-top:4px" id="trkWrap">
+        <div class="nvtrkhead nv-only"><b>Escolha sua trilha</b><button class="iconbtn" type="button" id="trkClose" aria-label="Fechar">✕</button></div>
+        <span class="eyebrow nv-hide">Escolha sua trilha</span>
         <div class="tracks" id="tracks" role="group" aria-label="Trilha de concurso"></div>
       </div>
       <div class="row" style="margin-top:6px">
         <button class="btn money" id="btnStart">Iniciar prova →</button>
-        <button class="btn ghost" id="btnSound" aria-pressed="true">Som: ligado</button>
+        <button class="btn ghost nv-hide" id="btnSound" aria-pressed="true">Som: ligado</button>
       </div>
+      <div class="row nv-only nvlinks"><button class="linkbtn" type="button" id="nvSubj">Matérias: <b id="nvSubjN">todas</b> ▾</button><button class="linkbtn" type="button" id="nvHow">Como jogar</button></div>
       <p class="small" id="subjSum" style="margin:0" hidden></p>
       <p class="small anoninfo" id="anonInfo" hidden></p>
       <div class="duelbox" id="duelBox" hidden></div>
@@ -556,7 +595,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <div class="sheet daily metabox" id="metaBox"></div>
       <div class="sheet daily" id="dailyBox"></div>
       <div class="sheet daily simbox" id="simBox" hidden></div>
-      <div class="sheet instr">
+      <div class="sheet instr" id="instrBox">
         <h2>Instruções ao candidato</h2>
         <ol>
           <li>Cada questão tem 4 alternativas e só uma correta. Você tem 45 segundos.</li>
@@ -567,7 +606,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
           <li>Depois de cada resposta aparece o comentário do gabarito. Estude por ele.</li>
         </ol>
       </div>
-      <div class="sheet panel">
+      <div class="sheet panel" id="subjPanel">
         <h2 id="subjTitle">Matérias da prova</h2>
         <p class="small" style="margin:0 0 8px">Toque numa matéria para fazer a prova só com ela. Depois, toque em outras para juntar.</p>
         <div class="chips" id="chips"></div>
@@ -19858,6 +19897,7 @@ function metaLine(fechou){
 function renderMeta(){
   const box=$("metaBox");if(!box)return;
   const it=metaItems(),done=it.every(i=>i.ok),n=metaCurStk();
+  if(ISADM){const lab=['Prova','Desafio','Acertos'];box.innerHTML='<div class="row" style="justify-content:space-between"><span class="eyebrow">Meta do dia'+(done?' · cumprida':'')+'</span><span class="eyebrow" style="color:var(--money)">'+(n?n+(n>1?' dias seguidos':' dia'):'')+'</span></div><div class="metanv">'+it.map((x,k)=>'<div class="'+(x.ok?'ok':'')+'"><i>'+(x.ok?'✓':'')+'</i><b>'+lab[k]+'</b><small>'+x.n+'</small></div>').join('')+'</div>';return}
   box.innerHTML='<span class="eyebrow">Meta do dia'+(n?' · '+n+(n>1?' dias seguidos':' dia')+(metaStk.best>1?' · recorde '+metaStk.best:''):'')+'</span><h2>'+(done?'Meta de hoje cumprida':'Bata as 3 metas de hoje')+'</h2><ul>'+it.map(i=>'<li class="'+(i.ok?'ok':'')+'"><i>'+(i.ok?'✓':'')+'</i><span>'+i.t+'</span><small>'+i.n+'</small></li>').join('')+'</ul><p class="small" style="margin:0">'+(done?'Amanhã tem meta nova. Não quebre a sequência!':n?'Cumpra hoje para manter sua sequência de '+n+(n>1?' dias':' dia')+'.':'Cumpra as três todo dia e monte sua sequência.')+'</p>';
 }
 function gridHTML(g){return g.map((v,i)=>'<i class="'+(v?"ok":"bad")+'" title="Questão '+(i+1)+'">'+(i+1)+'</i>').join("")}
@@ -20833,10 +20873,14 @@ function renderStart(){
   $("stStreak").textContent=curStreak();
   $("stStreakL").textContent="dias seguidos"+(streak.best?" · recorde "+streak.best:"");
   renderMeta();
-  const box=$("dailyBox"),dd=dailyDone();
+  const box=$("dailyBox"),dd=dailyDone();box.classList.remove("dailynv");
   if(dd){
     box.innerHTML='<span class="eyebrow">Desafio do dia · Trilha '+TRACKS[track].n+' · feito</span><h2>Hoje você fez '+dd.hits+'/'+DAILY_N+'</h2><div class="grid10">'+gridHTML(dd.grid)+'</div><div class="sharebox" id="dailyShare"></div><p class="small" style="margin:0">Amanhã tem desafio novo.</p>';
     shareUI($("dailyShare"),dailyText(dd));
+  }else if(ISADM){
+    box.classList.add("dailynv");
+    box.innerHTML='<div><span class="eyebrow">Desafio do dia</span><b>10 questões, iguais para todos</b></div><button class="btn ghost" id="btnDaily">Jogar</button>';
+    $("btnDaily").onclick=()=>{sfx.click();newDaily()};
   }else{
     box.innerHTML='<span class="eyebrow">Desafio do dia · Trilha '+TRACKS[track].n+'</span><h2>10 questões, as mesmas para todo mundo desta trilha hoje</h2><p class="small" style="margin:0">Sem ajudas e uma tentativa por dia em cada trilha. Depois, compare seu placar com os amigos.</p><div class="row"><button class="btn money" id="btnDaily">Jogar o desafio de hoje</button></div>';
     $("btnDaily").onclick=()=>{sfx.click();newDaily()};
@@ -20863,6 +20907,7 @@ function updatePool(save){
   if(save)saveSubjSel();
   $("subjWarn").textContent=sel.length?"":"Escolha pelo menos uma matéria.";
   $("btnStart").disabled=!sel.length;
+  {const nl=$("nvSubjN");if(nl)nl.textContent=sel.length&&sel.length<subs.length?sel.length+" de "+subs.length:"todas"}
   const sum=$("subjSum");
   if(sum){const parcial=sel.length&&sel.length<subs.length;
     sum.hidden=!parcial;
@@ -20884,6 +20929,7 @@ Object.entries(SUBJ).forEach(([k,v])=>{
 $("allSubj").onclick=()=>{SUBJ_FOCO=null;document.querySelectorAll("#chips input").forEach(i=>i.checked=!i.parentElement.hidden);updatePool(true)};
 function applyTrack(k){
   track=k;try{localStorage.setItem("gm-track",k)}catch(e){}
+  $("trkWrap").classList.remove("open");updateTrackPick();
   const subs=trackSubs();
   // volta a seleção de matérias que a pessoa deixou nesta trilha (antes, recarregar a página marcava todas de novo)
   let saved=subjStore()[k];if(Array.isArray(saved)){saved=saved.filter(x=>subs.includes(x));if(!saved.length)saved=null}else saved=null;
@@ -20902,7 +20948,23 @@ Object.entries(TRACKS).forEach(([k,t])=>{
 });
 
 $("btnStart").onclick=()=>{sfx.click();newGame()};
-function setSoundLabel(){$("btnSound").textContent="Som: "+(soundOn?"ligado":"desligado");$("btnSound").setAttribute("aria-pressed",soundOn)}
+function setSoundLabel(){$("btnSound").textContent="Som: "+(soundOn?"ligado":"desligado");$("btnSound").setAttribute("aria-pressed",soundOn);const b2=$("btnSound2");if(b2){b2.setAttribute("aria-pressed",soundOn);b2.setAttribute("aria-label",soundOn?"Som ligado":"Som desligado")}}
+$("btnSound2").onclick=()=>$("btnSound").click();
+/* capa nova: só administradores, por enquanto */
+var ISADM=false;
+function updateTrackPick(){const b=$("trackPick"),t=TRACKS[track];if(!b||!t)return;b.innerHTML='<span class="tp-txt"><span class="eyebrow">Sua trilha</span><span class="tp-n"></span><span class="tp-d"></span></span><span class="tp-go">Trocar ▾</span>';b.querySelector(".tp-n").textContent=t.n;b.querySelector(".tp-d").textContent=t.d}
+$("trackPick").onclick=()=>{sfx.click();$("trkWrap").classList.add("open");const c=document.querySelector('#tracks .track[aria-pressed="true"]')||document.querySelector("#tracks .track");if(c)c.focus()};
+$("trkClose").onclick=()=>{$("trkWrap").classList.remove("open");$("trackPick").focus()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("trkWrap").classList.contains("open")){$("trkWrap").classList.remove("open");$("trackPick").focus()}});
+$("nvSubj").onclick=()=>{const p=$("subjPanel");p.classList.toggle("open");if(p.classList.contains("open"))p.scrollIntoView({behavior:"smooth",block:"start"})};
+$("nvHow").onclick=()=>{const p=$("instrBox");p.classList.toggle("open");if(p.classList.contains("open"))p.scrollIntoView({behavior:"smooth",block:"start"})};
+function applyNova(){
+  $("start").classList.toggle("nova",ISADM);
+  const cb=$("campBox"),rk=$("rkBox");
+  if(cb&&rk){if(ISADM){if(cb.nextElementSibling!==rk)rk.parentNode.insertBefore(cb,rk)}else{const d=$("duelBox");if(d&&cb.previousElementSibling!==d)d.after(cb)}}
+  updateTrackPick();if(!$("start").hidden)renderStart();
+}
+updateTrackPick();
 $("btnSound").onclick=()=>{soundOn=!soundOn;try{localStorage.setItem("gm-sound",soundOn?"1":"0")}catch(e){}setSoundLabel();sfx.click()};
 $("resetStats").onclick=()=>{$("resetConfirm").hidden=false};
 $("resetNo").onclick=()=>{$("resetConfirm").hidden=true};
@@ -21485,6 +21547,7 @@ async function setUser(u){
       if(lastResult&&!lastResult.saved)cloudSave(lastResult);
     }catch(e){}
   }
+  ISADM=false;applyNova();if(user&&sb)sb.rpc("admin_eu").then(({data})=>{if(data&&user){ISADM=true;applyNova()}},()=>{});
   REF.data=null;REF.saque=false;REF.msg="";PL.loaded=false;
   studyReset();renderAcct();renderStudyBox();renderAnonInfo();SIM.info={};renderSimBox();if(user)loadStudy(true);plLoad();if(user)refClaim().then(refLoad);
   DL.list=null;DL.t=0;dlLoad(true);CP.list=null;CP.t=0;CP.off=false;campLoad(true);RK.list=null;RK.sel=null;RK.rows=null;RK.champs=null;RK.err=null;RK.msg="";RK.inv=false;RK.leave=false;RK.mng=false;RK.del=false;RK.week=0;renderRanking();setTimeout(handleInvite,0);setTimeout(handleCampInvite,400);
