@@ -57,7 +57,7 @@ body::before{content:"";position:fixed;left:0;top:0;bottom:0;width:10px;
 .eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- capa ---------- */
-/* capa nova (por enquanto só para administradores): #start.nova */
+/* capa enxuta: #start.nova */
 .nv-only{display:none!important}
 #start.nova .nv-only{display:flex!important}
 #start.nova .nv-hide{display:none!important}
@@ -561,7 +561,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
 <div class="wrap">
 
 <!-- CAPA -->
-<section id="start">
+<section id="start" class="nova">
   <div class="cover tab-jogo">
     <div class="cover-head">
       <div class="brandrow"><svg class="brandmark" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#16203A"/><g transform="translate(1 4)"><path d="M18 100 V84 H38 V68 H58 V52 H78 V36 H100 V100 Z" fill="#4CC98B"/><circle cx="89" cy="21" r="10" fill="#E9B23B"/></g></svg>
@@ -20950,8 +20950,8 @@ Object.entries(TRACKS).forEach(([k,t])=>{
 $("btnStart").onclick=()=>{sfx.click();newGame()};
 function setSoundLabel(){$("btnSound").textContent="Som: "+(soundOn?"ligado":"desligado");$("btnSound").setAttribute("aria-pressed",soundOn);const b2=$("btnSound2");if(b2){b2.setAttribute("aria-pressed",soundOn);b2.setAttribute("aria-label",soundOn?"Som ligado":"Som desligado")}}
 $("btnSound2").onclick=()=>$("btnSound").click();
-/* capa nova: só administradores, por enquanto */
-var ISADM=false;
+/* capa enxuta (liberada para todos em 24/12/2026) */
+var ISADM=true;
 function updateTrackPick(){const b=$("trackPick"),t=TRACKS[track];if(!b||!t)return;b.innerHTML='<span class="tp-txt"><span class="eyebrow">Sua trilha</span><span class="tp-n"></span><span class="tp-d"></span></span><span class="tp-go">Trocar ▾</span>';b.querySelector(".tp-n").textContent=t.n;b.querySelector(".tp-d").textContent=t.d}
 $("trackPick").onclick=()=>{sfx.click();$("trkWrap").classList.add("open");const c=document.querySelector('#tracks .track[aria-pressed="true"]')||document.querySelector("#tracks .track");if(c)c.focus()};
 $("trkClose").onclick=()=>{$("trkWrap").classList.remove("open");$("trackPick").focus()};
@@ -20964,7 +20964,7 @@ function applyNova(){
   if(cb&&rk){if(ISADM){if(cb.nextElementSibling!==rk)rk.parentNode.insertBefore(cb,rk)}else{const d=$("duelBox");if(d&&cb.previousElementSibling!==d)d.after(cb)}}
   updateTrackPick();if(!$("start").hidden)renderStart();
 }
-updateTrackPick();
+updateTrackPick();{const cb=$("campBox"),rk=$("rkBox");if(cb&&rk)rk.parentNode.insertBefore(cb,rk)}
 $("btnSound").onclick=()=>{soundOn=!soundOn;try{localStorage.setItem("gm-sound",soundOn?"1":"0")}catch(e){}setSoundLabel();sfx.click()};
 $("resetStats").onclick=()=>{$("resetConfirm").hidden=false};
 $("resetNo").onclick=()=>{$("resetConfirm").hidden=true};
@@ -21547,7 +21547,6 @@ async function setUser(u){
       if(lastResult&&!lastResult.saved)cloudSave(lastResult);
     }catch(e){}
   }
-  ISADM=false;applyNova();if(user&&sb)sb.rpc("admin_eu").then(({data})=>{if(data&&user){ISADM=true;applyNova()}},()=>{});
   REF.data=null;REF.saque=false;REF.msg="";PL.loaded=false;
   studyReset();renderAcct();renderStudyBox();renderAnonInfo();SIM.info={};renderSimBox();if(user)loadStudy(true);plLoad();if(user)refClaim().then(refLoad);
   DL.list=null;DL.t=0;dlLoad(true);CP.list=null;CP.t=0;CP.off=false;campLoad(true);RK.list=null;RK.sel=null;RK.rows=null;RK.champs=null;RK.err=null;RK.msg="";RK.inv=false;RK.leave=false;RK.mng=false;RK.del=false;RK.week=0;renderRanking();setTimeout(handleInvite,0);setTimeout(handleCampInvite,400);
