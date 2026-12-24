@@ -21407,7 +21407,7 @@ function renderDomCapa(){
   if(visto||no)return;
   const pr=domPode();
   el.innerHTML='<div><span class="eyebrow">'+(pr?'Incluído no seu Premium':'Novo · grátis para testar')+'</span><b>'+(pr?'Domínio: 10 assuntos por matéria, com níveis e discursivas':'Domínio: o 1º assunto de cada matéria liberado')+'</b><button class="linkbtn" type="button" id="dcNo" style="justify-self:start">Agora não</button></div><button class="btn ghost" type="button" id="dcGo">'+(pr?'Conhecer':'Experimentar')+'</button>';
-  el.hidden=false;$("dcGo").onclick=()=>{sfx.click();abrir()};
+  el.hidden=false;$("dcGo").onclick=()=>{sfx.click();domTour(false)};
   $("dcNo").onclick=()=>{try{localStorage.setItem("gm-dom-capa-no",Date.now()+7*864e5)}catch(e){}el.hidden=true};
 }
 /* guia da primeira visita: 3 passos, uma vez por aparelho */
@@ -21415,13 +21415,15 @@ const GD_K="gm-guide",GD=[
   ["Escolha sua trilha","Policial, Tribunais, Fiscal, Saúde, Administrativa, Enem ou Geral. As questões seguem a trilha escolhida, e você pode trocar quando quiser no botão <b>Trocar</b>.",'<path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/>'],
   ["Responda e suba na escada","Cada questão tem 4 alternativas e 45 segundos. Acertou, sobe um degrau rumo a R$ 1 milhão. Ficou em dúvida? Pare e leve o que já ganhou. Errou, leva metade. Depois de cada resposta, o comentário explica o gabarito.",'<path d="M4 20h4v-4h4v-4h4V8h4V4"/>'],
   ["Bata a meta do dia","Todo dia: 1 prova, o desafio do dia e 15 acertos. Cumpra as três e monte sua sequência de dias. Poucos minutos por dia rendem mais que horas de uma vez.",'<circle cx="12" cy="12" r="8"/><path d="M8.5 12l2.5 2.5 4.5-5"/>']];
-let gdI=0;
-function gdShow(i){gdI=i;const g=GD[i];$("gdStep").textContent="Passo "+(i+1)+" de 3";$("gdTitle").textContent=g[0];$("gdText").innerHTML=g[1];
+let gdI=0,GDS=GD,gdK=GD_K,gdFim=null,gdFimTxt="Escolher minha trilha";
+function gdShow(i){gdI=i;const g=GDS[i];$("gdStep").textContent="Passo "+(i+1)+" de "+GDS.length;$("gdTitle").textContent=g[0];$("gdText").innerHTML=g[1];
   $("gdArt").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="var(--money)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+g[2]+'</svg>';
-  document.querySelectorAll("#ovGuide .gddots i").forEach((d,k)=>d.classList.toggle("on",k===i));
-  $("gdBack").hidden=i===0;$("gdNext").textContent=i===2?"Escolher minha trilha":"Próximo"}
-function gdClose(pick){try{localStorage.setItem(GD_K,"1")}catch(e){}$("ovGuide").hidden=true;if(pick){setTab("jogo");const tp=$("trackPick");if(tp)tp.click()}}
-$("gdNext").onclick=()=>{sfx.click();if(gdI<2)gdShow(gdI+1);else gdClose(true)};
+  const dots=document.querySelector("#ovGuide .gddots");if(dots.children.length!==GDS.length)dots.innerHTML=GDS.map(()=>"<i></i>").join("");
+  dots.querySelectorAll("i").forEach((d,k)=>d.classList.toggle("on",k===i));
+  $("gdBack").hidden=i===0;$("gdNext").textContent=i===GDS.length-1?gdFimTxt:"Próximo"}
+function gdOpen(steps,key,fimTxt,fim){GDS=steps;gdK=key;gdFimTxt=fimTxt;gdFim=fim;gdShow(0);$("ovGuide").hidden=false;$("gdNext").focus()}
+function gdClose(pick){try{localStorage.setItem(gdK,"1")}catch(e){}$("ovGuide").hidden=true;if(pick){if(gdFim)gdFim();else{setTab("jogo");const tp=$("trackPick");if(tp)tp.click()}}}
+$("gdNext").onclick=()=>{sfx.click();if(gdI<GDS.length-1)gdShow(gdI+1);else gdClose(true)};
 $("gdBack").onclick=()=>{sfx.click();if(gdI>0)gdShow(gdI-1)};
 $("gdSkip").onclick=()=>gdClose(false);
 $("ovGuide").addEventListener("keydown",e=>{if(e.key==="Escape")gdClose(false)});
@@ -21429,9 +21431,28 @@ function gdMaybe(){
   try{if(localStorage.getItem(GD_K))return}catch(e){return}
   if((stats.games||0)>0||user||location.search.length>1||location.hash.length>1){try{localStorage.setItem(GD_K,"1")}catch(e){}return}
   if($("start").hidden||document.querySelector('.ov:not([hidden])'))return;
-  gdShow(0);$("ovGuide").hidden=false;$("gdNext").focus();
+  gdOpen(GD,GD_K,"Escolher minha trilha",null);
 }
 setTimeout(()=>{try{gdMaybe()}catch(e){}},2500);
+/* passo a passo do Domínio para quem tem conta: uma vez por aparelho, antes da primeira visita ao Domínio */
+const DT_K="gm-dom-tour";
+function domTourSteps(){const T=domTeste();return [
+  ["Domínio: um assunto de cada vez","Cada matéria tem um caminho com 10 assuntos, do básico ao avançado. Você estuda um assunto por vez e vê seu progresso no caminho.",'<path d="M5 19c3-6 11-2 14-12"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="7" r="2"/>'],
+  ["Rodadas de 10 questões","Cada rodada traz 10 questões do assunto, com o comentário do gabarito. As que você errar voltam nas próximas rodadas até você acertar.",'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/>'],
+  ["Três níveis por assunto","<b>Amador</b>: sem tempo, 60% de acerto. <b>Profissional</b>: 1 min 30 s por questão, 70%. <b>Expert</b>: 1 min, 80%. Chegou ao Profissional? O próximo assunto abre.",'<path d="M4 20h4v-6h4v-5h4V4"/><path d="M16 4h4"/>'],
+  ["Discursiva e troféu","No Profissional, abre a discursiva do assunto (8 linhas, com espelho de correção). Concluiu os níveis e a discursiva, ganha o troféu."+(T?" <b>No teste grátis:</b> o assunto 1 de cada matéria, nos níveis Amador e Profissional.":""),'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M16 5h3v2a3 3 0 0 1-3 3M8 5H5v2a3 3 0 0 0 3 3"/><path d="M12 13v4M8 20h8"/>']]}
+function domTourAbrir(){setTab("estudo");stAba("d");window.scrollTo(0,0);try{domOpenMap(DOMV.m||0)}catch(e){}}
+function domTour(force){
+  let feito=false;try{feito=localStorage.getItem(DT_K)==="1"}catch(e){}
+  if(feito&&!force){domTourAbrir();return}
+  gdOpen(domTourSteps(),DT_K,"Começar agora",domTourAbrir);
+}
+function domTourMaybe(){
+  if(!user||typeof DOMX==="undefined")return;
+  let ok=false;try{ok=!localStorage.getItem(DT_K)&&localStorage.getItem("gm-dom-visto")!=="1"&&!!localStorage.getItem(GD_K)&&Object.keys(domLoad().r||{}).length===0&&!(+(localStorage.getItem("gm-dom-capa-no")||0)>Date.now())}catch(e){}
+  if(!ok||$("start").hidden||homeTab!=="jogo"||document.querySelector('.ov:not([hidden])'))return;
+  gdOpen(domTourSteps(),DT_K,"Começar agora",domTourAbrir);
+}
 /* indicação: link, saldo e saque */
 const REF_KEY="gm-ref";
 try{const u=new URL(location.href),r=u.searchParams.get("ref");if(r){localStorage.setItem(REF_KEY,r.trim().toUpperCase().slice(0,12));u.searchParams.delete("ref");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash)}}catch(e){}
@@ -21717,6 +21738,7 @@ async function setUser(u){
   }
   try{loadPlanoInfo()}catch(e){}
   try{applyRkTabs()}catch(e){}
+  if(user)setTimeout(()=>{try{domTourMaybe()}catch(e){}},5000);
   REF.data=null;REF.saque=false;REF.msg="";PL.loaded=false;
   studyReset();renderAcct();renderStudyBox();renderAnonInfo();SIM.info={};renderSimBox();if(user)loadStudy(true);plLoad();if(user)refClaim().then(refLoad);
   DL.list=null;DL.t=0;dlLoad(true);CP.list=null;CP.t=0;CP.off=false;campLoad(true);RK.list=null;RK.sel=null;RK.rows=null;RK.champs=null;RK.err=null;RK.msg="";RK.inv=false;RK.leave=false;RK.mng=false;RK.del=false;RK.week=0;renderRanking();setTimeout(handleInvite,0);setTimeout(handleCampInvite,400);
@@ -22142,7 +22164,9 @@ function domRender(){
     h+='<button type="button" class="dmcard" data-domm="'+k+'"><span class="dmring" style="background:conic-gradient(var(--money) '+deg+'deg,var(--money-soft) 0)"><span>'+ab+'/'+M.a.length+'</span></span><span class="dmtx"><b>'+M.n+'</b><span class="small"></span></span><span class="dmgo" aria-hidden="true">›</span></button>';
   });
   if(pode)h+='<p class="small" style="margin:0">'+(user?(DOMS.ok&&DOMS.uid===user.id?"Seu progresso fica salvo na sua conta.":"Sincronizando seu progresso com a conta…"):"Seu progresso fica salvo só neste aparelho. Entre na sua conta para não perder nada.")+'</p>';
+  h+='<p class="small" style="margin:0"><button class="linkbtn" type="button" id="dmHow">Como funciona o Domínio?</button></p>';
   box.innerHTML=h;
+  {const hw=$("dmHow");if(hw)hw.onclick=()=>{sfx.click();gdOpen(domTourSteps(),DT_K,"Entendi",()=>{})}}
   box.querySelectorAll(".dmcard").forEach(b=>{const M=DOMX[+b.dataset.domm],sc=domScan(M,d),cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
     if(!pode){const s0=sc[0],c0=s0&&s0.st.cur;b.querySelector(".dmtx .small").textContent="Grátis: "+M.a[0].n+(c0&&c0.k!=="e"?" · "+c0.nome:s0&&s0.st.abre?" · concluído no teste":"");b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)};return}
     b.querySelector(".dmtx .small").textContent=cur?("Agora: "+cur.a.n+(cur.st.cur?" · "+cur.st.cur.nome:"")):"Tudo concluído";
