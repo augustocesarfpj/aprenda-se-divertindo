@@ -636,10 +636,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <h2 id="stTitle">Estudo com cartões</h2>
     </div>
     <div class="staba" id="stSeg" role="tablist" aria-label="Modo de estudo" hidden><button type="button" role="tab" data-aba="c" id="stSegC">Cartões</button><button type="button" role="tab" data-aba="d" id="stSegD">Domínio<i class="stnew" id="stSegNew" hidden aria-label="novo"></i></button></div>
-    <div class="sheet panel" style="gap:10px" id="stTrackBox">
-      <span class="eyebrow">Trilha do estudo</span>
-      <div class="chips" id="stTracks" role="group" aria-label="Trilha do estudo"></div>
-    </div>
+    <div id="stTrackBox"><div id="stTracks"></div></div>
     <div class="sheet daily studybox" id="studyBox"></div>
     <div class="sheet daily dombox" id="domBox" hidden></div>
   </div>
@@ -20875,6 +20872,11 @@ function setTab(t){
 document.querySelectorAll(".tabbar .tab").forEach(b=>b.onclick=()=>{sfx.click();setTab(b.dataset.tab)});
 function renderStTracks(){
   const box=$("stTracks");if(!box)return;box.innerHTML="";
+  {const t=TRACKS[track];if(t){const b=document.createElement("button");b.type="button";b.className="trkpick";b.id="stTrackPick";b.style.display="flex";b.setAttribute("aria-haspopup","dialog");
+    b.innerHTML='<span class="tp-txt"><span class="eyebrow">Trilha do estudo</span><span class="tp-n"></span><span class="tp-d"></span></span><span class="tp-go">Trocar ▾</span>';
+    b.querySelector(".tp-n").textContent=t.n;b.querySelector(".tp-d").textContent=t.d;
+    b.onclick=()=>{sfx.click();trkOpener=b;$("trkWrap").classList.add("open");const c=document.querySelector('#tracks .track[aria-pressed="true"]')||document.querySelector("#tracks .track");if(c)c.focus()};
+    box.appendChild(b)}return}
   Object.entries(TRACKS).forEach(([k,t])=>{const b=document.createElement("button");b.type="button";b.className="chipbtn";b.textContent=t.n;b.setAttribute("aria-pressed",k===track?"true":"false");b.onclick=()=>{sfx.click();applyTrack(k)};box.appendChild(b)});
 }
 
@@ -20971,9 +20973,11 @@ $("btnSound2").onclick=()=>$("btnSound").click();
 /* capa enxuta (liberada para todos em 24/12/2026) */
 var ISADM=true;
 function updateTrackPick(){const b=$("trackPick"),t=TRACKS[track];if(!b||!t)return;b.innerHTML='<span class="tp-txt"><span class="eyebrow">Sua trilha</span><span class="tp-n"></span><span class="tp-d"></span></span><span class="tp-go">Trocar ▾</span>';b.querySelector(".tp-n").textContent=t.n;b.querySelector(".tp-d").textContent=t.d}
-$("trackPick").onclick=()=>{sfx.click();$("trkWrap").classList.add("open");const c=document.querySelector('#tracks .track[aria-pressed="true"]')||document.querySelector("#tracks .track");if(c)c.focus()};
-$("trkClose").onclick=()=>{$("trkWrap").classList.remove("open");$("trackPick").focus()};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("trkWrap").classList.contains("open")){$("trkWrap").classList.remove("open");$("trackPick").focus()}});
+var trkOpener=null;
+$("start").appendChild($("trkWrap"));
+$("trackPick").onclick=()=>{sfx.click();trkOpener=$("trackPick");$("trkWrap").classList.add("open");const c=document.querySelector('#tracks .track[aria-pressed="true"]')||document.querySelector("#tracks .track");if(c)c.focus()};
+$("trkClose").onclick=()=>{$("trkWrap").classList.remove("open");(trkOpener||$("trackPick")).focus()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("trkWrap").classList.contains("open")){$("trkWrap").classList.remove("open");(trkOpener||$("trackPick")).focus()}});
 $("nvSubj").onclick=()=>{const p=$("subjPanel");p.classList.toggle("open");if(p.classList.contains("open"))p.scrollIntoView({behavior:"smooth",block:"start"})};
 $("nvHow").onclick=()=>{const p=$("instrBox");p.classList.toggle("open");if(p.classList.contains("open"))p.scrollIntoView({behavior:"smooth",block:"start"})};
 function applyNova(){
