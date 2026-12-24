@@ -21133,7 +21133,7 @@ function capMount(){if(!window.Captcha||$("ovAuth").hidden)return;Captcha.montar
 async function loadPlanoInfo(){
   if(!sb)return;
   try{const {data,error}=await sb.rpc("plano_info");if(error)throw error;const d=data||{};
-    {const k=d.captcha||"";if(k!==CAPTCHA_KEY){CAPTCHA_KEY=k;capMount()}}SENHA_AUTO=d.senha_auto===true;if(authMode==="reset")setAuthMode("reset");PREMIUM.cobranca=!!d.cobranca;if(d.precos)PREMIUM.precos=Object.fromEntries(Object.entries(d.precos).map(([k,v])=>[k,+v]));
+    {const k=d.captcha||"";if(k!==CAPTCHA_KEY){CAPTCHA_KEY=k;capMount()}}SENHA_AUTO=d.senha_auto===true;if(authMode==="reset")setAuthMode("reset");PREMIUM.cobranca=!!d.cobranca;PREMIUM.fundador=d.fundador===true;if(d.precos)PREMIUM.precos=Object.fromEntries(Object.entries(d.precos).map(([k,v])=>[k,+v]));
     if(d.pix)PREMIUM.pix=Object.assign({chave:"",nome:"",cidade:"",whats:""},d.pix);
     if(Array.isArray(d.emails)&&d.emails.length)PREMIUM.emails=d.emails;PREMIUM.pagbank=d.pagbank===true;PREMIUM.mp=d.mercadopago===true;
     if(d.indicacao)PREMIUM.ind={ativa:!!d.indicacao.ativa,fim:d.indicacao.fim||null,valor:+d.indicacao.valor||0,minimo:+d.indicacao.minimo||50};
@@ -21280,9 +21280,11 @@ function renderPlan(){
   if(el){
     if(!user||!PL.loaded||(!PREMIUM.cobranca&&!PL.premium)){el.hidden=true}
     else{el.hidden=false;let h;
-      if(PL.premium)h='<div class="plan pro"><b>💎 Premium até '+fmtDate(PL.ate)+'</b><span class="usage">'+(PL.origem==="fundador"?"Presente para quem já jogava: 3 meses grátis. Obrigado por estar aqui desde o começo! ":PL.origem==="cortesia"?"Cortesia do Aprenda se Divertindo. ":"")+'Provas e estudo sem limite.</span>'+(PL.pendente?'<span class="usage">Renovação aguardando confirmação: plano '+esc(planName(PL.pendente.plano))+' · '+fmtBRL(PL.pendente.valor)+'.</span>':'')+'<div class="row"><button class="btn ghost" type="button" id="planBtn">'+(PL.pendente?"Ver pedido":"Renovar")+'</button></div></div>';
-      else h='<div class="plan"><b>Plano grátis</b><span class="usage">'+plUsageText()+'</span>'+(PL.pendente?'<span class="usage"><b>Pagamento em análise:</b> plano '+esc(planName(PL.pendente.plano))+' · '+fmtBRL(PL.pendente.valor)+'. Assim que confirmarmos, o Premium é liberado.</span>':PL.recusado?'<span class="usage err">Não confirmamos o pagamento do plano '+esc(planName(PL.recusado.plano))+(PL.recusado.obs?' ('+esc(PL.recusado.obs)+')':'')+'. Fale com a gente se já pagou.</span>':'')+'<div class="row"><button class="btn money" type="button" id="planBtn">'+(PL.pendente?"Ver pedido e Pix":"💎 Seja Premium · "+fmtBRL(PREMIUM.precos.mensal||12.9)+"/mês")+'</button></div></div>';
-      el.innerHTML=h;$("planBtn").onclick=()=>{sfx.click();openPremium()}}
+      const fund=PREMIUM.fundador?'<span class="usage"><b>Preço de fundador:</b> '+fmtBRL(PREMIUM.precos.mensal)+' no mensal ou '+fmtBRL(PREMIUM.precos.trimestral)+' no trimestral.</span>':'';
+      if(PL.premium&&PL.origem==="vitalicio")h='<div class="plan pro"><b>💎 Premium vitalício</b><span class="usage">Provas e estudo sem limite, para sempre.</span></div>';
+      else if(PL.premium)h='<div class="plan pro"><b>💎 Premium até '+fmtDate(PL.ate)+'</b><span class="usage">'+(PL.origem==="fundador"?"Presente para quem já jogava: 3 meses grátis. Obrigado por estar aqui desde o começo! ":PL.origem==="cortesia"?"Cortesia do Aprenda se Divertindo. ":"")+'Provas e estudo sem limite.</span>'+fund+(PL.pendente?'<span class="usage">Renovação aguardando confirmação: plano '+esc(planName(PL.pendente.plano))+' · '+fmtBRL(PL.pendente.valor)+'.</span>':'')+'<div class="row"><button class="btn ghost" type="button" id="planBtn">'+(PL.pendente?"Ver pedido":"Renovar")+'</button></div></div>';
+      else h='<div class="plan"><b>Plano grátis</b><span class="usage">'+plUsageText()+'</span>'+fund+(PL.pendente?'<span class="usage"><b>Pagamento em análise:</b> plano '+esc(planName(PL.pendente.plano))+' · '+fmtBRL(PL.pendente.valor)+'. Assim que confirmarmos, o Premium é liberado.</span>':PL.recusado?'<span class="usage err">Não confirmamos o pagamento do plano '+esc(planName(PL.recusado.plano))+(PL.recusado.obs?' ('+esc(PL.recusado.obs)+')':'')+'. Fale com a gente se já pagou.</span>':'')+'<div class="row"><button class="btn money" type="button" id="planBtn">'+(PL.pendente?"Ver pedido e Pix":"💎 Seja Premium · "+fmtBRL(PREMIUM.precos.mensal||12.9)+"/mês")+'</button></div></div>';
+      el.innerHTML=h;const pb=$("planBtn");if(pb)pb.onclick=()=>{sfx.click();openPremium()}}
   }
   renderAnonInfo();
 }
@@ -21569,6 +21571,7 @@ async function setUser(u){
       if(lastResult&&!lastResult.saved)cloudSave(lastResult);
     }catch(e){}
   }
+  try{loadPlanoInfo()}catch(e){}
   REF.data=null;REF.saque=false;REF.msg="";PL.loaded=false;
   studyReset();renderAcct();renderStudyBox();renderAnonInfo();SIM.info={};renderSimBox();if(user)loadStudy(true);plLoad();if(user)refClaim().then(refLoad);
   DL.list=null;DL.t=0;dlLoad(true);CP.list=null;CP.t=0;CP.off=false;campLoad(true);RK.list=null;RK.sel=null;RK.rows=null;RK.champs=null;RK.err=null;RK.msg="";RK.inv=false;RK.leave=false;RK.mng=false;RK.del=false;RK.week=0;renderRanking();setTimeout(handleInvite,0);setTimeout(handleCampInvite,400);
