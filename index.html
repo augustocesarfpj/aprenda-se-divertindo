@@ -92,6 +92,10 @@ body::before{content:"";position:fixed;left:0;top:0;bottom:0;width:10px;
 .dailynv{display:flex!important;align-items:center;gap:12px}
 .dailynv>div{display:grid;gap:4px;flex:1;min-width:0}
 .dailynv b{font-size:1rem}
+.renewbox{padding:14px;border-radius:12px;border:1.5px solid var(--money);background:var(--money-soft);display:grid;gap:8px}
+.renewbox[hidden]{display:none}
+.renewbox b{font-size:1rem}
+.renewbox .row{gap:8px;align-items:center}
 #start.nova #metaBox,#start.nova #dailyBox,#start.nova #simBox{border:1px solid var(--line)}
 #start.nova .anoninfo{padding:10px 14px;border-radius:10px;background:var(--money-soft);font-size:.9rem;line-height:1.4}
 .cover{display:grid;gap:24px;grid-template-columns:1.25fr 1fr;align-items:start}
@@ -592,6 +596,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       </div>
       <div class="row nv-only nvlinks"><button class="linkbtn" type="button" id="nvSubj">Matérias: <b id="nvSubjN">todas</b> ▾</button><button class="linkbtn" type="button" id="nvHow">Como jogar</button></div>
       <p class="small" id="subjSum" style="margin:0" hidden></p>
+      <div class="renewbox" id="renewBox" hidden></div>
       <p class="small anoninfo" id="anonInfo" hidden></p>
       <div class="duelbox" id="duelBox" hidden></div>
       <div class="duelbox campbox" id="campBox" hidden></div>
@@ -21286,7 +21291,24 @@ function renderPlan(){
       else h='<div class="plan"><b>Plano grátis</b><span class="usage">'+plUsageText()+'</span>'+fund+(PL.pendente?'<span class="usage"><b>Pagamento em análise:</b> plano '+esc(planName(PL.pendente.plano))+' · '+fmtBRL(PL.pendente.valor)+'. Assim que confirmarmos, o Premium é liberado.</span>':PL.recusado?'<span class="usage err">Não confirmamos o pagamento do plano '+esc(planName(PL.recusado.plano))+(PL.recusado.obs?' ('+esc(PL.recusado.obs)+')':'')+'. Fale com a gente se já pagou.</span>':'')+'<div class="row"><button class="btn money" type="button" id="planBtn">'+(PL.pendente?"Ver pedido e Pix":"💎 Seja Premium · "+fmtBRL(PREMIUM.precos.mensal||12.9)+"/mês")+'</button></div></div>';
       el.innerHTML=h;const pb=$("planBtn");if(pb)pb.onclick=()=>{sfx.click();openPremium()}}
   }
-  renderAnonInfo();
+  renderAnonInfo();renderRenew();
+}
+/* aviso de renovação na capa: 7 dias antes de vencer (fundador: também até 30 dias depois) */
+const RNK="gm-renew-no";
+function renderRenew(){
+  const el=$("renewBox");if(!el)return;el.hidden=true;
+  if(!user||!PL.loaded||!PREMIUM.loaded||!PREMIUM.cobranca||PL.pendente||PL.origem==="vitalicio")return;
+  try{if(localStorage.getItem(RNK)===dayKey())return}catch(e){}
+  const dias=PL.ate?Math.ceil((new Date(PL.ate)-Date.now())/864e5):null,f=PREMIUM.fundador;
+  const preco=f?' Como fundador, você renova por <b>'+fmtBRL(PREMIUM.precos.mensal)+'</b> no mensal ou <b>'+fmtBRL(PREMIUM.precos.trimestral)+'</b> no trimestral.':'';
+  let t;
+  if(PL.premium&&dias!=null&&dias<=7)t=(dias<=1?'Seu Premium vence amanhã.':'Seu Premium vence em '+dias+' dias ('+fmtDate(PL.ate)+').');
+  else if(!PL.premium&&f&&dias!=null&&dias>=-30&&dias<=0)t='Seu Premium de fundador venceu. Seu progresso continua salvo.';
+  if(!t)return;
+  el.innerHTML='<b>💎 '+t+'</b><span class="small" style="color:var(--ink)">'+preco+(f?'':' Renove para continuar com provas e estudo sem limite.')+'</span><div class="row"><button class="btn money" type="button" id="renewGo">Renovar agora</button><button class="linkbtn" type="button" id="renewNo">Agora não</button></div>';
+  el.hidden=false;
+  $("renewGo").onclick=()=>{sfx.click();openPremium()};
+  $("renewNo").onclick=()=>{try{localStorage.setItem(RNK,dayKey())}catch(e){}el.hidden=true};
 }
 /* indicação: link, saldo e saque */
 const REF_KEY="gm-ref";
