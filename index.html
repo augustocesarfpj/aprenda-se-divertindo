@@ -318,6 +318,13 @@ h1 em{font-style:normal;color:var(--money)}
 .studybox.hero .chipbtn[aria-pressed="true"]{background:#fff;color:#16203A;border-color:#fff}
 .dombox{display:grid;gap:10px;background:transparent;border:0;box-shadow:none;padding:0}
 .staba{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:5px}.staba[hidden]{display:none}
+.rktabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.staba.rktabs button{font-size:.85rem;padding:0 2px;letter-spacing:-.01em}
+#start.rkt #campBox{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--sheet)}
+.rkdpane{display:none}
+#start.rkt[data-rt="d"] .rkdpane{display:grid;gap:12px}
+#start.rkt[data-rt="d"] #rkBox,#start.rkt[data-rt="c"] #rkBox{display:none}
+#start.rkt:not([data-rt="c"]) #campBox{display:none!important}
 .staba button{position:relative;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .staba button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .staba button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -651,6 +658,8 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <span class="eyebrow">Aprenda se divertindo</span>
       <h2>Ranking com amigos</h2>
     </div>
+    <div class="staba rktabs" id="rkTabs" role="tablist" aria-label="Seções do ranking" hidden><button type="button" role="tab" data-rt="r" aria-selected="true">Rankings</button><button type="button" role="tab" data-rt="d" aria-selected="false">Disputas<i class="stnew" id="rkTabDot" hidden aria-label="desafio pendente"></i></button><button type="button" role="tab" data-rt="c" aria-selected="false">Campeonatos</button></div>
+    <div class="rkdpane" id="rkDuelPane"><p class="sheet panel small" id="rkDuelEmpty" style="margin:0" hidden></p><div class="sheet panel" id="rkDuelFeed" hidden></div></div>
     <div class="rkwrap" id="rkBox"></div>
   </div>
 
@@ -20051,9 +20060,10 @@ function renderRanking(){
       h+='<details class="small"><summary style="cursor:pointer;font-weight:700">Como a pontuação funciona</summary><div style="display:grid;gap:6px;margin-top:6px"><span>1 ponto por acerto em qualquer partida feita com a conta (prova, desafio do dia e disputas).</span><span><b>Bônus de distância</b> em cada prova até o milhão e em cada disputa, pelas questões vencidas:</span><table class="rkbonus"><tbody>'+RK_BONUS.map(([a,b,p])=>'<tr><td>'+(a===b?(a===30?'💰 Milhão (30)':'Q'+a):a+' a '+b)+'</td><td><b>+'+p+'</b></td></tr>').join("")+'</tbody></table><span>Disputa: +5 por vitória e +2 por empate. 🏁 mostra a questão mais longe que cada um alcançou na semana. Tudo zera toda segunda às 00h.</span>'+(SQ&&(SQ.aberto||SQ.sabado)?'<span><b>💰 Sábado do Saque</b> (ativo neste ranking): aos sábados, das 0h às 21h, dá para lançar um saque contra quem está até 3 posições acima. Vale 25 pontos (30 contra o 1º colocado). Se quem saqueou vencer, leva a aposta inteira; se perder, entrega metade ao desafiado; empate não muda nada. O desafiado tem até 3h30 (no máximo até 23h59) para jogar. A primeira recusa do dia é grátis (escudo 🛡️); as seguintes, ou deixar o prazo acabar, custam 10 pontos para quem desafiou. Cada dupla se enfrenta uma vez no sábado, cada pessoa recebe no máximo 3 saques, as questões começam no nível intermediário e ninguém fica com pontos negativos. Quem mais saqueou na semana ganha o selo 💰 Saqueador do Sábado.</span>':'')+'</div></details>';
       h+='<p class="small" style="margin:0">'+(any?'Quem chega mais longe na prova ganha bônus: o milhão vale +100 pontos. Toque em "Como a pontuação funciona" para ver a tabela.':(RK.week==="m"?'Ninguém pontuou neste mês ainda.':RK.week?'Ninguém pontuou na semana passada.':'Ninguém pontuou nesta semana ainda. Cada acerto vale 1 ponto e cada vitória em disputa vale 5: que tal começar?'))+'</p>';
       if(RK.feed){
-        h+='<span class="eyebrow" style="margin-top:4px">⚔️ Disputas dos últimos 7 dias</span>';
+        h+='<div class="rksec-duel" style="display:grid;gap:8px"><span class="eyebrow" style="margin-top:4px">⚔️ Disputas dos últimos 7 dias</span>';
         h+=RK.feed.length?'<ul class="rkfeed" id="rkFeed">'+RK.feed.map((f,i)=>{const me=user&&(f.desafiante===user.id||f.desafiado===user.id);return '<li class="'+(me?'me':'')+'" data-fi="'+i+'"><span class="tx"></span><span class="meta"></span>'+(me&&f.status==="concluida"?'<button type="button" class="btn ghost" data-rv="'+i+'">⚔️ Revanche</button>':'')+'</li>'}).join("")+'</ul>'
           :'<p class="small" style="margin:0">Nenhuma disputa nos últimos 7 dias. Toque em ⚔️ ao lado de alguém para começar.</p>';
+        h+='</div>';
       }
       if(RK.champs&&RK.champs.length)h+='<details><summary class="small" style="cursor:pointer;font-weight:700">🏆 Campeões das últimas semanas</summary><ul class="rkchamp" id="rkChamps">'+RK.champs.map(()=>'<li></li>').join("")+'</ul></details>';
     }
@@ -20142,6 +20152,7 @@ function renderRanking(){
   const nf=$("rkNewF");if(nf)nf.onsubmit=async ev=>{ev.preventDefault();const nome=$("rkNew").value.trim();if(nome.length<2){RK.err="Dê um nome com pelo menos 2 letras.";renderRanking();return}
     nf.querySelector("button").disabled=true;try{const {data,error}=await sb.rpc("criar_ranking",{p_nome:nome});if(error)throw error;const r=Array.isArray(data)?data[0]:data;RK.sel=r&&r.id;RK.msg="Ranking criado! Agora convide seus amigos.";RK.inv=true;RK.err=null;RK.list=null;renderRanking()}catch(e){RK.err=rkErr(e);renderRanking()}};
   const jf=$("rkJoinF");if(jf)jf.onsubmit=async ev=>{ev.preventDefault();const c=$("rkCode").value.trim().toUpperCase();if(c.length<4){RK.err="Digite o código que você recebeu.";renderRanking();return}await rkJoin(c)};
+  rkFeedMove(true);
 }
 async function rkJoin(code){
   try{const {data,error}=await sb.rpc("entrar_ranking",{p_codigo:code});if(error)throw error;RK.sel=data;RK.msg="Pronto! Você entrou no ranking.";RK.err=null;RK.inv=false;RK.list=null;
@@ -20215,10 +20226,12 @@ async function dlLoad(force){
 function renderDuels(){
   const box=$("duelBox");if(!box)return;
   const L=(user&&DL.list||[]).filter(d=>d.status!=="preparando").slice(0,5);
-  const pend=(user&&DL.list||[]).filter(d=>!d.sou_desafiante&&d.status==="aguardando").length,jt=document.querySelector('.tabbar .tab[data-tab="jogo"]');
-  if(jt){let dot=jt.querySelector(".tabdot");if(pend){if(!dot){dot=document.createElement("span");dot.className="tabdot";jt.appendChild(dot)}dot.textContent=pend;jt.setAttribute("aria-label","Jogo, "+pend+" desafio"+(pend>1?"s":"")+" pendente"+(pend>1?"s":""))}else if(dot){dot.remove();jt.removeAttribute("aria-label")}}
-  if(!L.length){box.hidden=true;box.innerHTML="";return}
-  box.hidden=false;
+  const pend=(user&&DL.list||[]).filter(d=>!d.sou_desafiante&&d.status==="aguardando").length,tn=RKTABS&&user?"ranking":"jogo",jt=document.querySelector('.tabbar .tab[data-tab="'+tn+'"]');
+  {const ot=document.querySelector('.tabbar .tab[data-tab="'+(tn==="jogo"?"ranking":"jogo")+'"]'),od=ot&&ot.querySelector(".tabdot");if(od){od.remove();ot.removeAttribute("aria-label")}}
+  {const rd=$("rkTabDot");if(rd)rd.hidden=!(pend&&RKTABS&&user)}
+  if(jt){let dot=jt.querySelector(".tabdot");if(pend){if(!dot){dot=document.createElement("span");dot.className="tabdot";jt.appendChild(dot)}dot.textContent=pend;jt.setAttribute("aria-label",(tn==="jogo"?"Jogo, ":"Ranking, ")+pend+" desafio"+(pend>1?"s":"")+" pendente"+(pend>1?"s":""))}else if(dot){dot.remove();jt.removeAttribute("aria-label")}}
+  if(!L.length){box.hidden=true;box.innerHTML="";rkDuelEmptyUpd();return}
+  box.hidden=false;setTimeout(rkDuelEmptyUpd,0);
   box.innerHTML=L.map((d,i)=>{
     const tr=TRACKS[d.trilha]?TRACKS[d.trilha].n:d.trilha,info='<p class="small">Ranking <b data-f="rk"></b> · Trilha '+tr+'</p>';
     if(d.saque){const v=d.valor||25,vm=Math.ceil(v/2),tag='<span class="sqtag">💰 Saque · '+v+' pts</span>';
@@ -21594,6 +21607,7 @@ async function setUser(u){
     }catch(e){}
   }
   try{loadPlanoInfo()}catch(e){}
+  RKTABS=false;try{applyRkTabs()}catch(e){}
   REF.data=null;REF.saque=false;REF.msg="";PL.loaded=false;
   studyReset();renderAcct();renderStudyBox();renderAnonInfo();SIM.info={};renderSimBox();if(user)loadStudy(true);plLoad();if(user)refClaim().then(refLoad);
   DL.list=null;DL.t=0;dlLoad(true);CP.list=null;CP.t=0;CP.off=false;campLoad(true);RK.list=null;RK.sel=null;RK.rows=null;RK.champs=null;RK.err=null;RK.msg="";RK.inv=false;RK.leave=false;RK.mng=false;RK.del=false;RK.week=0;renderRanking();setTimeout(handleInvite,0);setTimeout(handleCampInvite,400);
@@ -21652,7 +21666,7 @@ function renderAcct(){
     $("btnPass").onclick=()=>{sfx.click();openNewPass();$("npTitle").textContent="Trocar sua senha";$("npTitle").previousElementSibling.textContent="Sua conta"};
     renderPlan();renderRef();
     $("btnDelete").onclick=()=>{sfx.click();$("delMsg").textContent="";$("delMsg").className="small";$("delYes").disabled=false;$("ovDelete").hidden=false};
-    const uid=user.id;sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){if(!CONTA_NOVA){CONTA_NOVA=true;applyConta();if(!$("start").hidden)renderStart()}if(!$("admLink")){const ac=document.querySelector("#acct .acts,#cfgIn .acts");if(ac){const l=document.createElement("a");l.id="admLink";l.className="btn ghost";l.href="admin.html";l.textContent="Administração";l.style.textDecoration="none";ac.prepend(l)}}}},()=>{});
+    const uid=user.id;sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){if(!RKTABS){RKTABS=true;applyRkTabs()}if(!CONTA_NOVA){CONTA_NOVA=true;applyConta();if(!$("start").hidden)renderStart()}if(!$("admLink")){const ac=document.querySelector("#acct .acts,#cfgIn .acts");if(ac){const l=document.createElement("a");l.id="admLink";l.className="btn ghost";l.href="admin.html";l.textContent="Administração";l.style.textDecoration="none";ac.prepend(l)}}}},()=>{});
   }else{
     a.innerHTML=delNotice?'<span>Sua conta e seus dados foram excluídos.</span><div class="acts"><button class="btn" type="button" id="btnLogin">Criar nova conta</button></div>'
       :'<span>Crie uma conta grátis para salvar seu progresso em qualquer aparelho e liberar o módulo de estudo.</span><div class="acts"><button class="btn" type="button" id="btnLogin">Entrar ou criar conta</button></div>';
@@ -21660,6 +21674,30 @@ function renderAcct(){
   }
   applyConta();
 }
+/* ranking com abas: só administradores, por enquanto */
+var RKTABS=false,RK_TAB="r";
+try{const t=localStorage.getItem("gm-rktab");if(["r","d","c"].includes(t))RK_TAB=t}catch(e){}
+function applyRkTabs(){
+  const st=$("start"),tb=$("rkTabs"),db=$("duelBox"),dp=$("rkDuelPane");if(!st||!tb||!db||!dp)return;
+  const on=RKTABS&&!!user;
+  st.classList.toggle("rkt",on);tb.hidden=!on;st.dataset.rt=RK_TAB;
+  tb.querySelectorAll("[data-rt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.rt===RK_TAB?"true":"false"));
+  if(on){if(db.parentNode!==dp)dp.prepend(db)}else{const ai=$("anonInfo");if(ai&&db.previousElementSibling!==ai)ai.after(db)}
+  rkFeedMove();renderDuels();
+}
+function rkFeedMove(fresh){
+  const fd=$("rkDuelFeed"),box=$("rkBox");if(!fd||!box)return;
+  if(RKTABS&&user){const sec=box.querySelector(".rksec-duel");if(sec){fd.innerHTML="";fd.appendChild(sec)}else if(fresh)fd.innerHTML="";fd.hidden=!fd.firstChild}
+  else{const sec=fd.querySelector(".rksec-duel");if(sec&&!fresh)renderRanking();fd.innerHTML="";fd.hidden=true}
+  rkDuelEmptyUpd();
+}
+function rkDuelEmptyUpd(){
+  const em=$("rkDuelEmpty");if(!em)return;
+  const temDuelo=!$("duelBox").hidden,temFeed=!$("rkDuelFeed").hidden;
+  em.hidden=temDuelo||temFeed;
+  em.textContent=(RK.list&&!RK.list.length)?"Entre num ranking para disputar com os amigos: veja a aba Rankings.":"Nenhuma disputa por enquanto. Na aba Rankings, toque em ⚔️ ao lado de alguém para desafiar no Show do Milhão com as mesmas questões.";
+}
+document.querySelectorAll("#rkTabs [data-rt]").forEach(b=>b.onclick=()=>{sfx.click();RK_TAB=b.dataset.rt;try{localStorage.setItem("gm-rktab",RK_TAB)}catch(e){}applyRkTabs();window.scrollTo(0,0)});
 /* conta enxuta (liberada para todos em 24/12/2026) */
 var CONTA_NOVA=true;
 function applyConta(){
