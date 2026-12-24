@@ -252,6 +252,14 @@ h1 em{font-style:normal;color:var(--money)}
 
 /* fim */
 .result{display:grid;gap:18px}
+.guide{gap:12px}
+.guide h3{font-family:var(--f-display);font-size:1.5rem}
+.gdart{height:96px;border-radius:14px;background:var(--money-soft);display:grid;place-items:center}
+.gdart svg{width:64px;height:64px}
+.gddots{display:flex;gap:6px;justify-content:center}
+.gddots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.gddots i.on{background:var(--money);width:22px;border-radius:4px}
+.guide #gdNext{flex:1;justify-content:center}
 .endacts{display:grid;grid-template-columns:1fr auto;gap:10px}
 .endacts #btnAgain{min-height:56px;font-size:1.1rem;justify-content:center}
 .endmeta{border:1px solid var(--line)!important;padding:14px 16px}
@@ -1005,6 +1013,18 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <p class="small" id="npMsg" role="alert" style="margin:0"></p>
       <div class="row"><button class="btn" id="npGo" type="submit">Salvar senha nova</button><button class="btn ghost" type="button" id="npClose">Agora não</button></div>
     </form>
+  </div>
+</div>
+
+<!-- guia da primeira visita -->
+<div class="ov" id="ovGuide" hidden>
+  <div class="sheet dialog guide" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
+    <div class="row" style="justify-content:space-between"><span class="eyebrow" id="gdStep">Passo 1 de 3</span><button class="linkbtn" type="button" id="gdSkip">Pular</button></div>
+    <div class="gdart" id="gdArt" aria-hidden="true"></div>
+    <h3 id="gdTitle" style="margin:0"></h3>
+    <p id="gdText" style="margin:0"></p>
+    <div class="gddots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="row"><button class="btn ghost" type="button" id="gdBack">Voltar</button><button class="btn money" type="button" id="gdNext">Próximo</button></div>
   </div>
 </div>
 
@@ -21336,6 +21356,28 @@ function renderRenew(){
   $("renewGo").onclick=()=>{sfx.click();openPremium()};
   $("renewNo").onclick=()=>{try{localStorage.setItem(RNK,dayKey())}catch(e){}el.hidden=true};
 }
+/* guia da primeira visita: 3 passos, uma vez por aparelho */
+const GD_K="gm-guide",GD=[
+  ["Escolha sua trilha","Policial, Tribunais, Fiscal, Saúde, Administrativa, Enem ou Geral. As questões seguem a trilha escolhida, e você pode trocar quando quiser no botão <b>Trocar</b>.",'<path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/>'],
+  ["Responda e suba na escada","Cada questão tem 4 alternativas e 45 segundos. Acertou, sobe um degrau rumo a R$ 1 milhão. Ficou em dúvida? Pare e leve o que já ganhou. Errou, leva metade. Depois de cada resposta, o comentário explica o gabarito.",'<path d="M4 20h4v-4h4v-4h4V8h4V4"/>'],
+  ["Bata a meta do dia","Todo dia: 1 prova, o desafio do dia e 15 acertos. Cumpra as três e monte sua sequência de dias. Poucos minutos por dia rendem mais que horas de uma vez.",'<circle cx="12" cy="12" r="8"/><path d="M8.5 12l2.5 2.5 4.5-5"/>']];
+let gdI=0;
+function gdShow(i){gdI=i;const g=GD[i];$("gdStep").textContent="Passo "+(i+1)+" de 3";$("gdTitle").textContent=g[0];$("gdText").innerHTML=g[1];
+  $("gdArt").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="var(--money)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+g[2]+'</svg>';
+  document.querySelectorAll("#ovGuide .gddots i").forEach((d,k)=>d.classList.toggle("on",k===i));
+  $("gdBack").hidden=i===0;$("gdNext").textContent=i===2?"Escolher minha trilha":"Próximo"}
+function gdClose(pick){try{localStorage.setItem(GD_K,"1")}catch(e){}$("ovGuide").hidden=true;if(pick){setTab("jogo");const tp=$("trackPick");if(tp)tp.click()}}
+$("gdNext").onclick=()=>{sfx.click();if(gdI<2)gdShow(gdI+1);else gdClose(true)};
+$("gdBack").onclick=()=>{sfx.click();if(gdI>0)gdShow(gdI-1)};
+$("gdSkip").onclick=()=>gdClose(false);
+$("ovGuide").addEventListener("keydown",e=>{if(e.key==="Escape")gdClose(false)});
+function gdMaybe(){
+  try{if(localStorage.getItem(GD_K))return}catch(e){return}
+  if((stats.games||0)>0||user||location.search.length>1||location.hash.length>1){try{localStorage.setItem(GD_K,"1")}catch(e){}return}
+  if($("start").hidden||document.querySelector('.ov:not([hidden])'))return;
+  gdShow(0);$("ovGuide").hidden=false;$("gdNext").focus();
+}
+setTimeout(()=>{try{gdMaybe()}catch(e){}},2500);
 /* indicação: link, saldo e saque */
 const REF_KEY="gm-ref";
 try{const u=new URL(location.href),r=u.searchParams.get("ref");if(r){localStorage.setItem(REF_KEY,r.trim().toUpperCase().slice(0,12));u.searchParams.delete("ref");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash)}}catch(e){}
