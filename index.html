@@ -252,6 +252,15 @@ h1 em{font-style:normal;color:var(--money)}
 
 /* fim */
 .result{display:grid;gap:18px}
+.endacts{display:grid;grid-template-columns:1fr auto;gap:10px}
+.endacts #btnAgain{min-height:56px;font-size:1.1rem;justify-content:center}
+.endmeta{border:1px solid var(--line)!important;padding:14px 16px}
+.enddet summary{cursor:pointer;font-family:var(--f-display);font-weight:800;font-size:1.1rem;min-height:44px;display:list-item;padding:6px 0}
+.enddet{padding:8px 16px!important;gap:0!important;display:block!important}
+.enddet[open]{padding-bottom:16px!important}
+.enddet[open] summary{margin-bottom:10px}
+.enddet .rvsub{font-family:var(--f-body,inherit);font-weight:400;font-size:.85rem;color:var(--muted)}
+@media (max-width:420px){.endacts{grid-template-columns:1fr}}
 .big{font-family:var(--f-display);font-weight:800;font-size:clamp(2.4rem,10vw,5rem);letter-spacing:-.03em;line-height:1;color:var(--money);overflow-wrap:anywhere}
 .review{display:grid;gap:10px}
 .rv{padding:14px 16px;display:grid;gap:6px}
@@ -773,21 +782,20 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <p class="lede" id="endMsg"></p>
       <div class="grid10" id="dailyGrid" hidden></div>
       <p class="small" id="endPts" style="margin:0;font-weight:700;color:var(--money)" hidden></p>
-      <span class="streak" id="endStreak"></span>
-      <p class="small" id="endMeta" style="margin:0;font-weight:700" hidden></p>
-      <p class="small" id="endCloud" style="margin:0" hidden></p>
       <div class="row" id="endDuelAct" hidden></div>
     </div>
-    <div class="sheet panel">
-      <h2>Desafie os amigos</h2>
-      <div class="sharebox" id="shareBox"></div>
-    </div>
-    <div class="row">
+    <div class="endacts">
       <button class="btn money" id="btnAgain">Fazer nova prova</button>
       <button class="btn ghost" id="btnHome">Voltar à capa</button>
     </div>
-    <h2 style="font-family:var(--f-display);margin:12px 0 0">Correção da prova</h2>
-    <div class="review" id="review"></div>
+    <div class="sheet daily endmeta" id="endMetaBox"></div>
+    <div style="display:grid;gap:6px">
+      <p class="small" id="endMeta" style="margin:0;font-weight:700" hidden></p>
+      <span class="streak" id="endStreak"></span>
+      <p class="small" id="endCloud" style="margin:0" hidden></p>
+    </div>
+    <details class="sheet panel enddet" id="shareDet"><summary>Desafie os amigos</summary><div class="sharebox" id="shareBox"></div></details>
+    <details class="sheet panel enddet" id="rvDet"><summary id="rvSum">Correção da prova</summary><div class="review" id="review"></div></details>
   </div>
 </section>
 
@@ -19919,10 +19927,12 @@ function metaLine(fechou){
   if(metaDone())return "";
   const f=metaItems().filter(i=>!i.ok);return "Meta do dia: falta"+(f.length>1?"m ":" ")+f.map(i=>i.t.charAt(0).toLowerCase()+i.t.slice(1)+" ("+i.n+")").join(" e ")+".";
 }
+function metaCompact(){const it=metaItems(),done=it.every(i=>i.ok),n=metaCurStk(),lab=['Prova','Desafio','Acertos'];return '<div class="row" style="justify-content:space-between"><span class="eyebrow">Meta do dia'+(done?' · cumprida':'')+'</span><span class="eyebrow" style="color:var(--money)">'+(n?n+(n>1?' dias seguidos':' dia'):'')+'</span></div><div class="metanv">'+it.map((x,k)=>'<div class="'+(x.ok?'ok':'')+'"><i>'+(x.ok?'✓':'')+'</i><b>'+lab[k]+'</b><small>'+x.n+'</small></div>').join('')+'</div>'}
 function renderMeta(){
   const box=$("metaBox");if(!box)return;
   const it=metaItems(),done=it.every(i=>i.ok),n=metaCurStk();
-  if(ISADM){const lab=['Prova','Desafio','Acertos'];box.innerHTML='<div class="row" style="justify-content:space-between"><span class="eyebrow">Meta do dia'+(done?' · cumprida':'')+'</span><span class="eyebrow" style="color:var(--money)">'+(n?n+(n>1?' dias seguidos':' dia'):'')+'</span></div><div class="metanv">'+it.map((x,k)=>'<div class="'+(x.ok?'ok':'')+'"><i>'+(x.ok?'✓':'')+'</i><b>'+lab[k]+'</b><small>'+x.n+'</small></div>').join('')+'</div>';return}
+  if(ISADM){box.innerHTML=metaCompact();return}
+  if(false){const lab=['Prova','Desafio','Acertos'];box.innerHTML='<div class="row" style="justify-content:space-between"><span class="eyebrow">Meta do dia'+(done?' · cumprida':'')+'</span><span class="eyebrow" style="color:var(--money)">'+(n?n+(n>1?' dias seguidos':' dia'):'')+'</span></div><div class="metanv">'+it.map((x,k)=>'<div class="'+(x.ok?'ok':'')+'"><i>'+(x.ok?'✓':'')+'</i><b>'+lab[k]+'</b><small>'+x.n+'</small></div>').join('')+'</div>';return}
   box.innerHTML='<span class="eyebrow">Meta do dia'+(n?' · '+n+(n>1?' dias seguidos':' dia')+(metaStk.best>1?' · recorde '+metaStk.best:''):'')+'</span><h2>'+(done?'Meta de hoje cumprida':'Bata as 3 metas de hoje')+'</h2><ul>'+it.map(i=>'<li class="'+(i.ok?'ok':'')+'"><i>'+(i.ok?'✓':'')+'</i><span>'+i.t+'</span><small>'+i.n+'</small></li>').join('')+'</ul><p class="small" style="margin:0">'+(done?'Amanhã tem meta nova. Não quebre a sequência!':n?'Cumpra hoje para manter sua sequência de '+n+(n>1?' dias':' dia')+'.':'Cumpra as três todo dia e monte sua sequência.')+'</p>';
 }
 function gridHTML(g){return g.map((v,i)=>'<i class="'+(v?"ok":"bad")+'" title="Questão '+(i+1)+'">'+(i+1)+'</i>').join("")}
@@ -20863,6 +20873,9 @@ function finish(how){
 }
 function renderReview(){
   const rv=$("review");rv.innerHTML="";
+  {const tot=S.hist.length,ok=S.hist.filter(h=>h.ok).length,er=tot-ok,sm=$("rvSum");$("rvDet").open=false;$("shareDet").open=false;
+    if(sm)sm.innerHTML='Correção da prova <span class="rvsub">· '+ok+' de '+tot+' certas'+(er?' · veja '+(er>1?'os '+er+' erros':'o erro')+' e o comentário':'')+'</span>'}
+  {const mb=$("endMetaBox");if(mb)mb.innerHTML=metaCompact()}
   S.hist.slice().reverse().forEach(h=>{
     const d=document.createElement("div");d.className="sheet rv";
     d.innerHTML='<div class="h"><span class="mark '+(h.ok?"ok":"bad")+'">'+(h.ok?"✓":"✗")+'</span><span class="eyebrow"></span></div><p></p><p class="small"></p><p class="expl small"></p>';
@@ -21637,7 +21650,7 @@ function pushProgress(){
 }
 function recordResult(modo,premio){
   const resp=S.hist.length,hits=S.hist.filter(h=>h.ok).length;
-  {const fechou=metaAdd(modo,hits),t=metaLine(fechou),el=$("endMeta");if(el){el.textContent=t;el.hidden=!t;el.style.color=fechou?"var(--money)":""}if(fechou)setTimeout(()=>{try{sfx.win()}catch(e){}},600)}
+  {const fechou=metaAdd(modo,hits),t=metaLine(fechou),el=$("endMeta");{const mb=$("endMetaBox");if(mb)mb.innerHTML=metaCompact()}if(el){el.textContent=t;el.hidden=!fechou;el.style.color=fechou?"var(--money)":""}if(fechou)setTimeout(()=>{try{sfx.win()}catch(e){}},600)}
   lastResult={modo,trilha:S.trilha||track,questao_final:Math.min(30,Math.max(1,modo==="desafio"?resp:S.level+1)),premio:Math.min(1000000,Math.max(0,premio|0)),
     acertos:Math.min(40,hits),respondidas:Math.min(40,resp),tempo_seg:gameStart?Math.round((Date.now()-gameStart)/1000):null,saved:false};
   if(sb&&!user&&DEVICE){const {saved,...row}=lastResult;sb.from("partidas_anonimas").insert({...row,aparelho:DEVICE}).then(()=>{},()=>{})}
