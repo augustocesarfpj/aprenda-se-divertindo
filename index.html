@@ -260,6 +260,9 @@ h1 em{font-style:normal;color:var(--money)}
 .gddots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .gddots i.on{background:var(--money);width:22px;border-radius:4px}
 .guide #gdNext{flex:1;justify-content:center}
+.endstudy{padding:14px 16px;display:grid;gap:10px;border:1.5px solid var(--money)}
+.endstudy[hidden],#revBox[hidden]{display:none!important}
+.endstudy b{font-size:1rem}
 .endacts{display:grid;grid-template-columns:1fr auto;gap:10px}
 .endacts #btnAgain{min-height:56px;font-size:1.1rem;justify-content:center}
 .endmeta{border:1px solid var(--line)!important;padding:14px 16px}
@@ -635,6 +638,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
     <div style="display:grid;gap:14px">
       <div class="sheet daily metabox" id="metaBox"></div>
       <div class="sheet daily" id="dailyBox"></div>
+      <div class="sheet daily dailynv" id="revBox" hidden></div>
       <div class="sheet daily simbox" id="simBox" hidden></div>
       <div class="sheet instr" id="instrBox">
         <h2>Instruções ao candidato</h2>
@@ -796,6 +800,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <button class="btn money" id="btnAgain">Fazer nova prova</button>
       <button class="btn ghost" id="btnHome">Voltar à capa</button>
     </div>
+    <div class="sheet endstudy" id="endStudy" hidden></div>
     <div class="sheet daily endmeta" id="endMetaBox"></div>
     <div style="display:grid;gap:6px">
       <p class="small" id="endMeta" style="margin:0;font-weight:700" hidden></p>
@@ -20896,6 +20901,7 @@ function renderReview(){
   {const tot=S.hist.length,ok=S.hist.filter(h=>h.ok).length,er=tot-ok,sm=$("rvSum");$("rvDet").open=false;$("shareDet").open=false;
     if(sm)sm.innerHTML='Correção da prova <span class="rvsub">· '+ok+' de '+tot+' certas'+(er?' · veja '+(er>1?'os '+er+' erros':'o erro')+' e o comentário':'')+'</span>'}
   {const mb=$("endMetaBox");if(mb)mb.innerHTML=metaCompact()}
+  renderEndStudy();
   S.hist.slice().reverse().forEach(h=>{
     const d=document.createElement("div");d.className="sheet rv";
     d.innerHTML='<div class="h"><span class="mark '+(h.ok?"ok":"bad")+'">'+(h.ok?"✓":"✗")+'</span><span class="eyebrow"></span></div><p></p><p class="small"></p><p class="expl small"></p>';
@@ -21355,6 +21361,34 @@ function renderRenew(){
   el.hidden=false;
   $("renewGo").onclick=()=>{sfx.click();openPremium()};
   $("renewNo").onclick=()=>{try{localStorage.setItem(RNK,dayKey())}catch(e){}el.hidden=true};
+}
+/* ponte jogo → estudo: revisar em cartões as questões que errou; e aviso de revisões pendentes */
+function wrongQs(){const seen=new Set();return (S&&S.hist||[]).filter(h=>!h.ok&&h.q&&!h.q.card&&qById(h.q.id)&&!seen.has(h.q.id)&&seen.add(h.q.id)).map(h=>h.q)}
+function renderEndStudy(){
+  const el=$("endStudy");if(!el)return;const W=wrongQs();
+  if(!W.length||!sb){el.hidden=true;return}
+  const n=W.length,txt=n>1?'as '+n+' que você errou':'a que você errou';
+  if(!user){el.innerHTML='<b>📚 Não esqueça '+txt+'</b><span class="small">Com conta grátis, o jogo transforma seus erros em cartões que voltam na hora certa até você aprender.</span><div class="row"><button class="btn ghost" type="button" id="esUp">Criar conta grátis</button></div>';
+    el.hidden=false;$("esUp").onclick=()=>{sfx.click();openAuth("up")};return}
+  el.innerHTML='<b>📚 Revise em cartões '+txt+'</b><span class="small">'+(n>1?'Elas entram':'Ela entra')+' no seu estudo e '+(n>1?'voltam':'volta')+' na hora certa até você acertar com segurança.</span><div class="row"><button class="btn money" type="button" id="esGo">Revisar agora</button></div>';
+  el.hidden=false;$("esGo").onclick=()=>{sfx.click();studyErrors(W)};
+}
+async function studyErrors(W){
+  if(!user){openAuth("up");return}
+  if(!ST.loaded){await loadStudy(true);if(!ST.loaded){renderStart();show("start");setTab("estudo");return}}
+  if(!plCan("cartoes")){openPremium("Você já estudou os "+LIM.cartoes+" cartões grátis de hoje. Amanhã tem mais, ou libere o estudo ilimitado agora.");return}
+  const items=W.map(q=>({q,novo:!ST.rows.has(q.id)}));
+  ST.queue=items;ST.plan={rev:items.filter(i=>!i.novo).length,novo:items.filter(i=>i.novo).length};ST.done={rev:0,novo:0,falsa:0,ok:0,bad:0};ST.falsas=[];ST.t0=Date.now();ST.firstPass=new Set();ST.relearn=0;
+  show("study");$("studyEnd").hidden=true;$("studyCard").hidden=false;nextCard();
+}
+function renderRevBadge(){
+  const tab=document.querySelector('.tabbar .tab[data-tab="estudo"]'),box=$("revBox");
+  const n=user&&ST.loaded?studyToday().due.length:0;
+  if(tab){let dot=tab.querySelector(".tabdot");if(n){if(!dot){dot=document.createElement("span");dot.className="tabdot";tab.appendChild(dot)}dot.textContent=n>99?"99+":n;tab.setAttribute("aria-label","Estudo, "+n+" cartões para revisar")}else if(dot){dot.remove();tab.removeAttribute("aria-label")}}
+  if(box){if(!n){box.hidden=true;box.innerHTML="";return}
+    box.innerHTML='<div><span class="eyebrow">Estudo com cartões</span><b>'+n+' cartõe'+(n>1?'s':'')+' para revisar hoje</b></div><button class="btn ghost" type="button" id="revGo">Revisar</button>';
+    if(n===1)box.querySelector("b").textContent="1 cartão para revisar hoje";
+    box.hidden=false;$("revGo").onclick=()=>{sfx.click();setTab("estudo");startStudy()}}
 }
 /* guia da primeira visita: 3 passos, uma vez por aparelho */
 const GD_K="gm-guide",GD=[
@@ -22257,7 +22291,7 @@ if($("domNext")){$("domNext").onclick=()=>{sfx.click();domNext()};
   $("domReport").onclick=()=>{const R=DOMR;if(!R)return;const qq=Q[R.fila[R.pos]];if(qq)openReport({origem:"questao",ref:qq.id,trecho:qq.t,what:"Questão do Domínio"})}}
 
 function renderStudyBox(){
-  domRender();
+  domRender();try{renderRevBadge()}catch(e){}
   const box=$("studyBox");if(!box)return;
   if(!sb){box.innerHTML='<span class="eyebrow">Módulo de estudo</span><p class="small" style="margin:0">O estudo com cartões está indisponível no momento. Tente de novo mais tarde.</p>';return}
   box.hidden=(STABA==="d"&&domVisible());box.classList.remove("hero");
