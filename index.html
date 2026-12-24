@@ -21607,7 +21607,7 @@ async function setUser(u){
     }catch(e){}
   }
   try{loadPlanoInfo()}catch(e){}
-  RKTABS=false;try{applyRkTabs()}catch(e){}
+  try{applyRkTabs()}catch(e){}
   REF.data=null;REF.saque=false;REF.msg="";PL.loaded=false;
   studyReset();renderAcct();renderStudyBox();renderAnonInfo();SIM.info={};renderSimBox();if(user)loadStudy(true);plLoad();if(user)refClaim().then(refLoad);
   DL.list=null;DL.t=0;dlLoad(true);CP.list=null;CP.t=0;CP.off=false;campLoad(true);RK.list=null;RK.sel=null;RK.rows=null;RK.champs=null;RK.err=null;RK.msg="";RK.inv=false;RK.leave=false;RK.mng=false;RK.del=false;RK.week=0;renderRanking();setTimeout(handleInvite,0);setTimeout(handleCampInvite,400);
@@ -21666,7 +21666,7 @@ function renderAcct(){
     $("btnPass").onclick=()=>{sfx.click();openNewPass();$("npTitle").textContent="Trocar sua senha";$("npTitle").previousElementSibling.textContent="Sua conta"};
     renderPlan();renderRef();
     $("btnDelete").onclick=()=>{sfx.click();$("delMsg").textContent="";$("delMsg").className="small";$("delYes").disabled=false;$("ovDelete").hidden=false};
-    const uid=user.id;sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){if(!RKTABS){RKTABS=true;applyRkTabs()}if(!CONTA_NOVA){CONTA_NOVA=true;applyConta();if(!$("start").hidden)renderStart()}if(!$("admLink")){const ac=document.querySelector("#acct .acts,#cfgIn .acts");if(ac){const l=document.createElement("a");l.id="admLink";l.className="btn ghost";l.href="admin.html";l.textContent="Administração";l.style.textDecoration="none";ac.prepend(l)}}}},()=>{});
+    const uid=user.id;sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){if(!CONTA_NOVA){CONTA_NOVA=true;applyConta();if(!$("start").hidden)renderStart()}if(!$("admLink")){const ac=document.querySelector("#acct .acts,#cfgIn .acts");if(ac){const l=document.createElement("a");l.id="admLink";l.className="btn ghost";l.href="admin.html";l.textContent="Administração";l.style.textDecoration="none";ac.prepend(l)}}}},()=>{});
   }else{
     a.innerHTML=delNotice?'<span>Sua conta e seus dados foram excluídos.</span><div class="acts"><button class="btn" type="button" id="btnLogin">Criar nova conta</button></div>'
       :'<span>Crie uma conta grátis para salvar seu progresso em qualquer aparelho e liberar o módulo de estudo.</span><div class="acts"><button class="btn" type="button" id="btnLogin">Entrar ou criar conta</button></div>';
@@ -21674,8 +21674,8 @@ function renderAcct(){
   }
   applyConta();
 }
-/* ranking com abas: só administradores, por enquanto */
-var RKTABS=false,RK_TAB="r";
+/* ranking com abas (liberado para todos em 24/12/2026) */
+var RKTABS=true,RK_TAB="r";
 try{const t=localStorage.getItem("gm-rktab");if(["r","d","c"].includes(t))RK_TAB=t}catch(e){}
 function applyRkTabs(){
   const st=$("start"),tb=$("rkTabs"),db=$("duelBox"),dp=$("rkDuelPane");if(!st||!tb||!db||!dp)return;
