@@ -500,7 +500,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
 .acctpanel .who b{font-size:1.15rem;overflow-wrap:anywhere}
 .acctpanel .who span{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
 .acctpanel .acts{display:flex;gap:8px;flex-wrap:wrap}
-/* conta nova (por enquanto só administradores): #start.cnova */
+/* conta enxuta: #start.cnova */
 .cn-only{display:none!important}
 #start.cnova .cn-only{display:block!important}
 .subjdet summary,.cfgbox summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;list-style-position:inside}
@@ -20901,7 +20901,7 @@ function renderStart(){
   }
   const b=$("subjBars");b.innerHTML="";
   const pctOf=k=>{const s=stats.subj[k];return s&&s.t?s.r/s.t:2};
-  const cn=CONTA_NOVA&&user;let semDados=0;
+  const cn=CONTA_NOVA;let semDados=0;
   (cn?[...trackSubs()].sort((x,y)=>pctOf(x)-pctOf(y)):trackSubs()).forEach(k=>{
     const s=stats.subj[k];const p=s&&s.t?Math.round(s.r/s.t*100):null;
     if(cn&&p==null){semDados++;return}
@@ -21565,7 +21565,6 @@ async function setUser(u){
       if(lastResult&&!lastResult.saved)cloudSave(lastResult);
     }catch(e){}
   }
-  CONTA_NOVA=false;
   REF.data=null;REF.saque=false;REF.msg="";PL.loaded=false;
   studyReset();renderAcct();renderStudyBox();renderAnonInfo();SIM.info={};renderSimBox();if(user)loadStudy(true);plLoad();if(user)refClaim().then(refLoad);
   DL.list=null;DL.t=0;dlLoad(true);CP.list=null;CP.t=0;CP.off=false;campLoad(true);RK.list=null;RK.sel=null;RK.rows=null;RK.champs=null;RK.err=null;RK.msg="";RK.inv=false;RK.leave=false;RK.mng=false;RK.del=false;RK.week=0;renderRanking();setTimeout(handleInvite,0);setTimeout(handleCampInvite,400);
@@ -21632,15 +21631,15 @@ function renderAcct(){
   }
   applyConta();
 }
-/* conta nova: só administradores, por enquanto */
-var CONTA_NOVA=false;
+/* conta enxuta (liberada para todos em 24/12/2026) */
+var CONTA_NOVA=true;
 function applyConta(){
-  const on=CONTA_NOVA&&!!user,st=$("start"),pp=$("perfPanel"),ci=$("cfgIn"),bars=$("subjBars"),rs=$("resetStats"),rc=$("resetConfirm"),a=$("acct");
+  const on=CONTA_NOVA,st=$("start"),pp=$("perfPanel"),ci=$("cfgIn"),bars=$("subjBars"),rs=$("resetStats"),rc=$("resetConfirm"),a=$("acct");
   if(!st||!pp||!ci)return;
   st.classList.toggle("cnova",on);
   if(on){
     $("subjDet").appendChild(bars);
-    const ac=a.querySelector(".acts"),nt=a.querySelector(".accnote");
+    const ac=user?a.querySelector(".acts"):null,nt=user?a.querySelector(".accnote"):null;
     if(ac)ci.prepend(ac);if(nt)ac?ac.after(nt):ci.prepend(nt);
     ci.append(rs,rc);rs.className="btn ghost";
   }else{
