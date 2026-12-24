@@ -21383,7 +21383,7 @@ async function studyErrors(W){
 }
 function renderRevBadge(){
   const tab=document.querySelector('.tabbar .tab[data-tab="estudo"]'),box=$("revBox");
-  const n=user&&ST.loaded?studyToday().due.length:0;
+  const n=user&&ST.loaded?revPlan(studyToday().due).hoje:0;
   if(tab){let dot=tab.querySelector(".tabdot");if(n){if(!dot){dot=document.createElement("span");dot.className="tabdot";tab.appendChild(dot)}dot.textContent=n>99?"99+":n;tab.setAttribute("aria-label","Estudo, "+n+" cartões para revisar")}else if(dot){dot.remove();tab.removeAttribute("aria-label")}}
   if(box){if(!n){box.hidden=true;box.innerHTML="";return}
     box.innerHTML='<div><span class="eyebrow">Estudo com cartões</span><b>'+n+' cartõe'+(n>1?'s':'')+' para revisar hoje</b></div><button class="btn ghost" type="button" id="revGo">Revisar</button>';
@@ -21942,6 +21942,12 @@ function setStudyPicked(list){
   const av=studyAvail();if(!list.length||list.length===av.length)delete m[track];else m[track]=list;
   try{localStorage.setItem(SSK,JSON.stringify(m))}catch(e){}
 }
+/* recomeço sem culpa: com muitas revisões atrasadas, faz só LITE_N por dia (as mais importantes primeiro) */
+const LITE_N=20,LITE_K="gm-st-lite";
+function liteSt(){let o=null;try{o=JSON.parse(localStorage.getItem(LITE_K))}catch(e){}if(!o||o.date!==dayKey())o={date:dayKey(),mode:null,feitas:0};return o}
+function liteSave(o){try{localStorage.setItem(LITE_K,JSON.stringify(o))}catch(e){}}
+function revPlan(due){const o=liteSt(),n=due.length,lite=o.mode==="leve"||(o.mode!=="todas"&&n>LITE_N*2);
+  return {lite,total:n,hoje:lite?Math.min(n,Math.max(0,LITE_N-o.feitas)):n,feitas:o.feitas}}
 function studyToday(){
   const subs=trackSubs(),today=dayKey();
   const inTrack=q=>q&&subs.includes(q.s);
@@ -22301,7 +22307,7 @@ function renderStudyBox(){
   }
   if(ST.missing){box.innerHTML='<span class="eyebrow">Módulo de estudo</span><h2>Em preparação</h2><p class="small" style="margin:0">O estudo com cartões estará disponível em breve.</p>';return}
   if(!ST.loaded){box.innerHTML='<span class="eyebrow">Módulo de estudo</span><p class="small" style="margin:0">'+(ST.error?'Não foi possível carregar seu estudo agora. <button class="linkbtn" type="button" id="stRetry">Tentar de novo</button>':'Carregando seu estudo…')+'</p>';if(ST.error)$("stRetry").onclick=()=>loadStudy(true);else loadStudy();return}
-  const t=studyToday(),rev=t.due.length,nov=t.novosRestantes,min=Math.max(1,Math.round((rev+nov)*15/60));
+  const t=studyToday(),rp=revPlan(t.due),rev=rp.hoje,nov=t.novosRestantes,min=Math.max(1,Math.round((rev+nov)*15/60));
   const metaBtns=Object.entries(META_OPTS).map(([v,n])=>'<button type="button" class="chipbtn" data-meta="'+v+'" aria-pressed="'+(+v===ST.meta)+'">'+n+' · '+v+'</button>').join("");
   const pct=t.total?Math.round(t.dom/t.total*100):0;
   const av=studyAvail(),pk=studyPicked(),all=pk.length===av.length;
@@ -22312,11 +22318,14 @@ function renderStudyBox(){
   box.innerHTML='<div class="sthead"><span class="eyebrow">Revisão de hoje · Trilha '+TRACKS[track].n+'</span>'+(stk>1?'<span class="stk">'+fire+' '+stk+' dias seguidos</span>':'')+'</div>'+
     (tot?'<div class="stbig"><b>'+tot+'</b><span>cart'+(tot===1?'ão esperando':'ões esperando')+' você</span></div>':'<div class="stbig"><b>✓</b><span>Meta de hoje cumprida</span></div>')+
     (tot?'<div class="stseg">'+seg(rev,"#E5677F")+seg(nov,"#E8B04A")+'</div><div class="stleg"><span><i style="background:#E5677F"></i>'+rev+' para rever</span><span><i style="background:#E8B04A"></i>'+nov+' novo'+(nov===1?'':'s')+'</span></div>':'')+
-    (t.recovery?'<p class="small" style="margin:0;color:#F5C9D2">Muitas revisões acumuladas: hoje é dia de colocar a revisão em dia. Os cartões novos voltam amanhã.</p>':'')+
+    (rp.lite&&rp.total>rp.hoje?'<p class="small stlite" style="margin:0;color:#F5C9D2"><b>Recomeço sem culpa:</b> você tem '+rp.total+' revisões atrasadas, mas hoje são só '+LITE_N+', começando pelas mais importantes. O restante fica para os próximos dias, sem perder nada. <button class="linkbtn" type="button" id="stLiteOff">Prefiro revisar todas hoje</button></p>'
+      :!rp.lite&&rp.total>LITE_N?'<p class="small stlite" style="margin:0;color:#F5C9D2">'+rp.total+' revisões acumuladas? Sem pressa: <button class="linkbtn" type="button" id="stLiteOn">fazer só '+LITE_N+' hoje</button> e o resto nos próximos dias.</p>'
+      :t.recovery?'<p class="small" style="margin:0;color:#F5C9D2">Muitas revisões acumuladas: hoje é dia de colocar a revisão em dia. Os cartões novos voltam amanhã.</p>':'')+
     '<button class="stgo" type="button" id="stGo">'+(tot?'Revisar agora · uns '+min+' min':'Escolher outras matérias')+'</button>'+
     '<div class="stmini"><span><b>'+t.dom+'</b> dominadas</span><span><b>'+t.emEstudo+'</b> em estudo</span><span class="'+(t.alertas?"warn":"")+'"><b>'+t.alertas+'</b> falsas certezas</span><span><b>'+pct+'%</b> da trilha</span></div>'+
     '<div class="stfoot">'+subjHtml+'<div class="row"><span class="small">Cartões novos por dia:</span>'+metaBtns+'</div><p class="small" style="margin:0"><button class="linkbtn" type="button" id="stHow">Como funciona o estudo?</button></p></div>';
   $("stGo").onclick=()=>{sfx.click();openStudySubj()};
+  {const a=$("stLiteOff"),b=$("stLiteOn");if(a)a.onclick=()=>{const o=liteSt();o.mode="todas";liteSave(o);renderStudyBox()};if(b)b.onclick=()=>{const o=liteSt();o.mode="leve";liteSave(o);renderStudyBox()}}
   const hl=$("stHow");if(hl)hl.onclick=()=>{sfx.click();$("ovHowto").hidden=false;$("howGo").focus()};
   box.querySelectorAll("[data-meta]").forEach(b=>b.onclick=async()=>{
     const v=+b.dataset.meta;if(v===ST.meta)return;const old=ST.meta;ST.meta=v;renderStudyBox();
@@ -22358,8 +22367,8 @@ $("howNo").onclick=()=>{$("ovHowto").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ovHowto").hidden)$("howNo").click()});
 function startStudy(){
   if(!plCan("cartoes")){openPremium("Você já estudou os "+LIM.cartoes+" cartões grátis de hoje. Amanhã tem mais, ou libere o estudo ilimitado agora.");return}
-  const t=studyToday();
-  const revs=t.due.map(r=>({q:qById(r.questao_id),novo:false}));
+  const t=studyToday(),rp=revPlan(t.due);
+  const revs=t.due.slice(0,rp.hoje).map(r=>({q:qById(r.questao_id),novo:false}));
   const novos=pickNew(t.novosRestantes).map(q=>({q,novo:true}));
   ST.queue=[...revs,...novos];ST.plan={rev:revs.length,novo:novos.length};ST.done={rev:0,novo:0,falsa:0,ok:0,bad:0};ST.falsas=[];ST.t0=Date.now();ST.firstPass=new Set();ST.relearn=0;
   if(!ST.queue.length){renderStudyBox();return}
@@ -22426,7 +22435,7 @@ function grade(ok){
     else{r.caixa=1;if(sabia){r.alerta=true;r.falsas_certezas++;ST.done.falsa++;(ST.falsas=ST.falsas||[]).push(q.t)}}
     if(ok)ST.done.ok=(ST.done.ok||0)+1;else ST.done.bad=(ST.done.bad||0)+1;
     r.vence=addDays(INTERVAL[r.caixa]);
-    if(c.novo)ST.done.novo++;else ST.done.rev++;
+    if(c.novo)ST.done.novo++;else{ST.done.rev++;const lo=liteSt();lo.feitas++;liteSave(lo)}
   }
   if(!ok){ // volta na mesma sessão, alguns cartões depois
     const pos=Math.min(ST.queue.length,4);ST.queue.splice(pos,0,{q,novo:c.novo,again:true});
