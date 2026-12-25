@@ -2702,6 +2702,7 @@ function renderPlan(){
       el.innerHTML=h;const pb=$("planBtn");if(pb)pb.onclick=()=>{sfx.click();openPremium()}}
   }
   renderAnonInfo();renderRenew();
+  try{renderDomCapa();if(!$("start").hidden)domRender()}catch(e){}
 }
 /* aviso de renovação na capa: 7 dias antes de vencer (fundador: também até 30 dias depois) */
 const RNK="gm-renew-no";
@@ -2760,6 +2761,7 @@ function domAbrirM(k){let feito=false;try{feito=localStorage.getItem(DT_K)==="1"
 /* Domínio na capa: uma matéria só — a que a pessoa está estudando (se for da trilha) ou a principal da trilha */
 function renderDomCapa(){
   const el=$("domCapa");if(!el)return;el.hidden=true;if(typeof DOMX==="undefined"||!QS_OK)return;
+  if(user&&!PL.loaded&&!DOMV.admin)return; /* com conta: só mostra depois de saber se é Premium */
   const top=domTopK();if(!top.length)return;
   const d=domLoad(),has=Object.keys(d.r||{}).length>0,T=domTeste();
   let no=false;try{no=+(localStorage.getItem("gm-dom-capa-no")||0)>Date.now()}catch(e){}
@@ -2813,11 +2815,13 @@ function domTour(force){
   if(feito&&!force){domTourAbrir();return}
   gdOpen(domTourSteps(),DT_K,"Começar agora",domTourAbrir);
 }
+var DT_RODOU=false;
 function domTourMaybe(){
-  if(!user||typeof DOMX==="undefined")return;
+  if(!user||typeof DOMX==="undefined"||DT_RODOU)return;
+  if(!PL.loaded||!QS_OK){setTimeout(()=>{try{domTourMaybe()}catch(e){}},3000);return}
   let ok=false;try{ok=!localStorage.getItem(DT_K)&&localStorage.getItem("gm-dom-visto")!=="1"&&!!localStorage.getItem(GD_K)&&Object.keys(domLoad().r||{}).length===0&&!(+(localStorage.getItem("gm-dom-capa-no")||0)>Date.now())}catch(e){}
   if(!ok||$("start").hidden||homeTab!=="jogo"||document.querySelector('.ov:not([hidden])'))return;
-  gdOpen(domTourSteps(),DT_K,"Começar agora",domTourAbrir);
+  DT_RODOU=true;gdOpen(domTourSteps(),DT_K,"Começar agora",domTourAbrir);
 }
 /* indicação: link, saldo e saque */
 const REF_KEY="gm-ref";
@@ -3522,7 +3526,7 @@ function domRender(){
   if(!domVisible()){box.hidden=true;stAplica(false);return}
   stAplica(true);const pode=domPode();if(pode&&user&&sb&&!(DOMS.uid===user.id&&DOMS.ok))domSync();
   const d=domLoad();
-  let h=pode?'':'<div class="dmlock"><span class="dmlockic" aria-hidden="true">🎁</span><div class="dmmsg"><b>Experimente o Domínio grátis</b><span class="small">O assunto 1 de cada matéria está liberado nos níveis Amador e Profissional. Com o Premium, você libera os 10 assuntos, o nível Expert e as discursivas com espelho de correção.</span></div><button class="btn ghost" type="button" id="dmPrem">Conhecer o Premium</button></div>';
+  let h=pode||(user&&!PL.loaded)?'':'<div class="dmlock"><span class="dmlockic" aria-hidden="true">🎁</span><div class="dmmsg"><b>Experimente o Domínio grátis</b><span class="small">O assunto 1 de cada matéria está liberado nos níveis Amador e Profissional. Com o Premium, você libera os 10 assuntos, o nível Expert e as discursivas com espelho de correção.</span></div><button class="btn ghost" type="button" id="dmPrem">Conhecer o Premium</button></div>';
   const ordem=domOrdem(),nTop=domTopK().length;
   ordem.forEach((k,pos)=>{const M=DOMX[k];if(!domVe(M))return;
     if(pos===0&&nTop)h+='<span class="eyebrow dmgrp">Mais cobradas na trilha '+TRACKS[track].n+'</span>';
@@ -3537,7 +3541,7 @@ function domRender(){
   box.innerHTML=h;
   {const hw=$("dmHow");if(hw)hw.onclick=()=>{sfx.click();gdOpen(domTourSteps(),DT_K,"Entendi",()=>{})}}
   box.querySelectorAll(".dmcard").forEach(b=>{const M=DOMX[+b.dataset.domm],sc=domScan(M,d),cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
-    if(!pode){const s0=sc[0],c0=s0&&s0.st.cur;b.querySelector(".dmtx .small").textContent="Grátis: "+M.a[0].n+(c0&&c0.k!=="e"?" · "+c0.nome:s0&&s0.st.abre?" · concluído no teste":"");b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)};return}
+    if(!pode&&!(user&&!PL.loaded)){const s0=sc[0],c0=s0&&s0.st.cur;b.querySelector(".dmtx .small").textContent="Grátis: "+M.a[0].n+(c0&&c0.k!=="e"?" · "+c0.nome:s0&&s0.st.abre?" · concluído no teste":"");b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)};return}
     b.querySelector(".dmtx .small").textContent=cur?("Agora: "+cur.a.n+(cur.st.cur?" · "+cur.st.cur.nome:"")):"Tudo concluído";
     b.onclick=()=>{sfx.click();domOpenMap(+b.dataset.domm)}});
   if($("dmPrem"))$("dmPrem").onclick=()=>{sfx.click();openPremium(DOMWHY)};
