@@ -262,7 +262,15 @@ h1 em{font-style:normal;color:var(--money)}
 .guide #gdNext{flex:1;justify-content:center}
 .endstudy{padding:14px 16px;display:grid;gap:10px;border:1.5px solid var(--money)}
 .endstudy[hidden],#revBox[hidden],#domCapa[hidden]{display:none!important}
-#domCapa .row{gap:8px;flex-wrap:nowrap}
+#domCapa{display:grid;gap:10px}
+.dcrows{display:grid;gap:8px}
+.dcrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.dcring{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center}
+.dcring span{width:34px;height:34px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font-family:var(--f-mono);font-size:.62rem;font-weight:700}
+.dctx{display:grid;gap:2px;flex:1;min-width:0}
+.dctx b{font-size:.98rem}.dctx .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcgo{color:var(--money);font-size:1.4rem;font-weight:700}
+.dmgrp{display:block;margin:6px 0 -2px}
 .endstudy b{font-size:1rem}
 .qsload{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;gap:10px;align-items:center;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:700;font-size:.9rem;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .qsload[hidden]{display:none}
@@ -647,7 +655,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <div class="sheet daily metabox" id="metaBox"></div>
       <div class="sheet daily" id="dailyBox"></div>
       <div class="sheet daily dailynv" id="revBox" hidden></div>
-      <div class="sheet daily dailynv" id="domCapa" hidden></div>
+      <div class="sheet daily" id="domCapa" hidden></div>
       <div class="sheet daily simbox" id="simBox" hidden></div>
       <div class="sheet instr" id="instrBox">
         <h2>Instruções ao candidato</h2>
@@ -2740,23 +2748,33 @@ function renderRevBadge(){
     if(n===1)box.querySelector("b").textContent="1 cartão para revisar hoje";
     box.hidden=false;$("revGo").onclick=()=>{sfx.click();setTab("estudo");startStudy()}}
 }
-/* Domínio na capa: continuar de onde parou, ou apresentar (Premium que nunca abriu / teste grátis) */
+/* matérias do Domínio por trilha, das mais cobradas para as menos */
+const DOM_TRILHA={policial:["port","const","pen","ppen","leg","adm","inf","rl","tran"],tribunais:["port","const","adm","pen","ppen","inf","rl"],
+  fiscal:["port","const","adm","rl","inf"],administrativa:["port","const","adm","inf","rl"],saude:["port","rl","inf","const"],
+  geral:["port","rl","const","adm","inf","pen","ppen","leg","tran"],enem:["port"]};
+function domTopK(){return (DOM_TRILHA[track]||[]).map(k=>DOMX.findIndex(M=>M.k===k&&domVe(M))).filter(i=>i>=0)}
+function domOrdem(){const top=domTopK();return top.concat(DOMX.map((M,i)=>i).filter(i=>!top.includes(i)&&domVe(DOMX[i])))}
+function domAbrirM(k){let feito=false;try{feito=localStorage.getItem(DT_K)==="1"}catch(e){}
+  const ir=()=>{setTab("estudo");stAba("d");domOpenMap(k)};
+  if(feito||!user)ir();else gdOpen(domTourSteps(),DT_K,"Começar agora",ir)}
+/* Domínio na capa: as matérias mais cobradas da trilha, com o progresso em cada uma */
 function renderDomCapa(){
-  const el=$("domCapa");if(!el)return;el.hidden=true;if(typeof DOMX==="undefined")return;
-  const d=domLoad(),has=Object.keys(d.r||{}).length>0;
-  const abrir=()=>{setTab("estudo");stAba("d");window.scrollTo(0,0)};
-  if(has){const M=domM(),sc=domScan(M,d),cur=sc.find(x=>x.pode&&x.st.cur);if(!cur)return;
-    if(!domOkT(cur.i,cur.st.cur.k)){el.innerHTML='<div><span class="eyebrow">Domínio · '+esc(M.n)+'</span><b>Você concluiu o teste grátis</b></div><button class="btn ghost" type="button" id="dcGo">Ver Premium</button>';
-      el.hidden=false;$("dcGo").onclick=()=>{sfx.click();openPremium(DOMWHY_T)};return}
-    el.innerHTML='<div><span class="eyebrow">Domínio · '+esc(M.n)+'</span><b></b></div><button class="btn ghost" type="button" id="dcGo">Continuar</button>';
-    el.querySelector("b").textContent=cur.a.n+" · "+cur.st.cur.nome;
-    el.hidden=false;$("dcGo").onclick=()=>{sfx.click();show("dom");domOpenSubj(cur.i)};return}
-  let visto=false,no=false;try{visto=localStorage.getItem("gm-dom-visto")==="1";no=+(localStorage.getItem("gm-dom-capa-no")||0)>Date.now()}catch(e){}
-  if(visto||no)return;
-  const pr=domPode();
-  el.innerHTML='<div><span class="eyebrow">'+(pr?'Incluído no seu Premium':'Novo · grátis para testar')+'</span><b>'+(pr?'Domínio: 10 assuntos por matéria, com níveis e discursivas':'Domínio: o 1º assunto de cada matéria liberado')+'</b><button class="linkbtn" type="button" id="dcNo" style="justify-self:start">Agora não</button></div><button class="btn ghost" type="button" id="dcGo">'+(pr?'Conhecer':'Experimentar')+'</button>';
-  el.hidden=false;$("dcGo").onclick=()=>{sfx.click();domTour(false)};
-  $("dcNo").onclick=()=>{try{localStorage.setItem("gm-dom-capa-no",Date.now()+7*864e5)}catch(e){}el.hidden=true};
+  const el=$("domCapa");if(!el)return;el.hidden=true;if(typeof DOMX==="undefined"||!QS_OK)return;
+  let top=domTopK().slice(0,3);if(!top.length)return;
+  const d=domLoad(),has=Object.keys(d.r||{}).length>0,T=domTeste();
+  /* a matéria em que a pessoa está estudando aparece primeiro, mesmo fora das mais cobradas */
+  if(has&&DOMX[DOMV.m]&&!top.includes(DOMV.m)&&domScan(DOMX[DOMV.m],d).some(x=>x.st.feitas>0))top=[DOMV.m].concat(top.slice(0,2));
+  let no=false;try{no=+(localStorage.getItem("gm-dom-capa-no")||0)>Date.now()}catch(e){}
+  if(!has&&no)return;
+  const rows=top.map(k=>{const M=DOMX[k],sc=domScan(M,d),ab=sc.filter(x=>x.st.abre).length,cur=sc.find(x=>x.pode&&x.st.cur);
+    let st=cur?(T&&!domOkT(cur.i,cur.st.cur.k)?"teste concluído · 💎 Premium":(cur.st.feitas||ab?cur.a.n+" · "+cur.st.cur.nome:(T?"grátis: ":"")+cur.a.n)):"tudo concluído";
+    return '<button type="button" class="dcrow" data-dk="'+k+'"><span class="dcring" style="background:conic-gradient(var(--money) '+Math.round(ab/M.a.length*360)+'deg,var(--line) 0)"><span>'+ab+'/'+M.a.length+'</span></span><span class="dctx"><b>'+esc(M.n.replace("Direito ",""))+'</b><span class="small">'+esc(st)+'</span></span><span class="dcgo" aria-hidden="true">›</span></button>'}).join("");
+  el.innerHTML='<div class="row" style="justify-content:space-between;align-items:baseline"><span class="eyebrow">Domínio · mais cobradas na trilha '+TRACKS[track].n+'</span>'+(has?'':'<button class="linkbtn" type="button" id="dcNo">Agora não</button>')+'</div>'+
+    '<div class="dcrows">'+rows+'</div><button class="linkbtn" type="button" id="dcAll" style="justify-self:start">Ver todas as matérias do Domínio</button>';
+  el.hidden=false;
+  el.querySelectorAll(".dcrow").forEach(b=>b.onclick=()=>{sfx.click();domAbrirM(+b.dataset.dk)});
+  $("dcAll").onclick=()=>{sfx.click();setTab("estudo");stAba("d");window.scrollTo(0,0)};
+  const dn=$("dcNo");if(dn)dn.onclick=()=>{try{localStorage.setItem("gm-dom-capa-no",Date.now()+7*864e5)}catch(e){}el.hidden=true};
 }
 /* guia da primeira visita: 3 passos, uma vez por aparelho */
 const GD_K="gm-guide",GD=[
@@ -3505,7 +3523,10 @@ function domRender(){
   stAplica(true);const pode=domPode();if(pode&&user&&sb&&!(DOMS.uid===user.id&&DOMS.ok))domSync();
   const d=domLoad();
   let h=pode?'':'<div class="dmlock"><span class="dmlockic" aria-hidden="true">🎁</span><div class="dmmsg"><b>Experimente o Domínio grátis</b><span class="small">O assunto 1 de cada matéria está liberado nos níveis Amador e Profissional. Com o Premium, você libera os 10 assuntos, o nível Expert e as discursivas com espelho de correção.</span></div><button class="btn ghost" type="button" id="dmPrem">Conhecer o Premium</button></div>';
-  DOMX.forEach((M,k)=>{if(!domVe(M))return;
+  const ordem=domOrdem(),nTop=domTopK().length;
+  ordem.forEach((k,pos)=>{const M=DOMX[k];if(!domVe(M))return;
+    if(pos===0&&nTop)h+='<span class="eyebrow dmgrp">Mais cobradas na trilha '+TRACKS[track].n+'</span>';
+    if(pos===nTop&&nTop&&nTop<ordem.length)h+='<span class="eyebrow dmgrp">Outras matérias</span>';
     const sc=domScan(M,d),ab=sc.filter(x=>x.st.abre).length,cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
     const deg=Math.round(ab/M.a.length*360);
     const agora=cur?("Agora: "+cur.a.n+(cur.st.cur?" · "+cur.st.cur.nome:"")):"Tudo concluído";
