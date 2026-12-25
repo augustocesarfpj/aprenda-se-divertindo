@@ -262,7 +262,7 @@ h1 em{font-style:normal;color:var(--money)}
 .guide #gdNext{flex:1;justify-content:center}
 .endstudy{padding:14px 16px;display:grid;gap:10px;border:1.5px solid var(--money)}
 .endstudy[hidden],#revBox[hidden],#domCapa[hidden]{display:none!important}
-#domCapa{display:grid;gap:10px}
+#domCapa>div{display:grid;gap:4px}
 .dcrows{display:grid;gap:8px}
 .dcrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .dcring{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center}
@@ -655,7 +655,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
       <div class="sheet daily metabox" id="metaBox"></div>
       <div class="sheet daily" id="dailyBox"></div>
       <div class="sheet daily dailynv" id="revBox" hidden></div>
-      <div class="sheet daily" id="domCapa" hidden></div>
+      <div class="sheet daily dailynv" id="domCapa" hidden></div>
       <div class="sheet daily simbox" id="simBox" hidden></div>
       <div class="sheet instr" id="instrBox">
         <h2>Instruções ao candidato</h2>
@@ -2757,23 +2757,23 @@ function domOrdem(){const top=domTopK();return top.concat(DOMX.map((M,i)=>i).fil
 function domAbrirM(k){let feito=false;try{feito=localStorage.getItem(DT_K)==="1"}catch(e){}
   const ir=()=>{setTab("estudo");stAba("d");domOpenMap(k)};
   if(feito||!user)ir();else gdOpen(domTourSteps(),DT_K,"Começar agora",ir)}
-/* Domínio na capa: as matérias mais cobradas da trilha, com o progresso em cada uma */
+/* Domínio na capa: uma matéria só — a que a pessoa está estudando (se for da trilha) ou a principal da trilha */
 function renderDomCapa(){
   const el=$("domCapa");if(!el)return;el.hidden=true;if(typeof DOMX==="undefined"||!QS_OK)return;
-  let top=domTopK().slice(0,3);if(!top.length)return;
+  const top=domTopK();if(!top.length)return;
   const d=domLoad(),has=Object.keys(d.r||{}).length>0,T=domTeste();
-  /* a matéria em que a pessoa está estudando aparece primeiro, mesmo fora das mais cobradas */
-  if(has&&DOMX[DOMV.m]&&!top.includes(DOMV.m)&&domScan(DOMX[DOMV.m],d).some(x=>x.st.feitas>0))top=[DOMV.m].concat(top.slice(0,2));
   let no=false;try{no=+(localStorage.getItem("gm-dom-capa-no")||0)>Date.now()}catch(e){}
   if(!has&&no)return;
-  const rows=top.map(k=>{const M=DOMX[k],sc=domScan(M,d),ab=sc.filter(x=>x.st.abre).length,cur=sc.find(x=>x.pode&&x.st.cur);
-    let st=cur?(T&&!domOkT(cur.i,cur.st.cur.k)?"teste concluído · 💎 Premium":(cur.st.feitas||ab?cur.a.n+" · "+cur.st.cur.nome:(T?"grátis: ":"")+cur.a.n)):"tudo concluído";
-    return '<button type="button" class="dcrow" data-dk="'+k+'"><span class="dcring" style="background:conic-gradient(var(--money) '+Math.round(ab/M.a.length*360)+'deg,var(--line) 0)"><span>'+ab+'/'+M.a.length+'</span></span><span class="dctx"><b>'+esc(M.n.replace("Direito ",""))+'</b><span class="small">'+esc(st)+'</span></span><span class="dcgo" aria-hidden="true">›</span></button>'}).join("");
-  el.innerHTML='<div class="row" style="justify-content:space-between;align-items:baseline"><span class="eyebrow">Domínio · mais cobradas na trilha '+TRACKS[track].n+'</span>'+(has?'':'<button class="linkbtn" type="button" id="dcNo">Agora não</button>')+'</div>'+
-    '<div class="dcrows">'+rows+'</div><button class="linkbtn" type="button" id="dcAll" style="justify-self:start">Ver todas as matérias do Domínio</button>';
-  el.hidden=false;
-  el.querySelectorAll(".dcrow").forEach(b=>b.onclick=()=>{sfx.click();domAbrirM(+b.dataset.dk)});
-  $("dcAll").onclick=()=>{sfx.click();setTab("estudo");stAba("d");window.scrollTo(0,0)};
+  const prog=k=>domScan(DOMX[k],d).some(x=>x.st.feitas>0);
+  const k=top.includes(DOMV.m)&&prog(DOMV.m)?DOMV.m:(top.find(prog)??top[0]);
+  const M=DOMX[k],sc=domScan(M,d),cur=sc.find(x=>x.pode&&x.st.cur),comecou=prog(k);
+  let linha,btn="Continuar",premium=false;
+  if(!cur){linha="Matéria concluída";btn="Ver"}
+  else if(T&&!domOkT(cur.i,cur.st.cur.k)){linha="Você concluiu o teste grátis";btn="Ver Premium";premium=true}
+  else{linha=cur.a.n+" · "+cur.st.cur.nome;if(!comecou)btn=T?"Testar grátis":"Começar"}
+  el.innerHTML='<div><span class="eyebrow">Domínio · '+esc(M.n)+'</span><b></b>'+(has?'':'<button class="linkbtn" type="button" id="dcNo" style="justify-self:start">Agora não</button>')+'</div><button class="btn ghost" type="button" id="dcGo">'+btn+'</button>';
+  el.querySelector("b").textContent=linha;el.hidden=false;
+  $("dcGo").onclick=()=>{sfx.click();if(premium){openPremium(DOMWHY_T);return}domAbrirM(k)};
   const dn=$("dcNo");if(dn)dn.onclick=()=>{try{localStorage.setItem("gm-dom-capa-no",Date.now()+7*864e5)}catch(e){}el.hidden=true};
 }
 /* guia da primeira visita: 3 passos, uma vez por aparelho */
