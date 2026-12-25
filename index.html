@@ -2790,6 +2790,14 @@ const COMO_JOGAR=[
   ["Suas ajudas","<b>Pular</b> (3 vezes), <b>eliminar duas</b> alternativas, <b>consultar a turma</b> e <b>perguntar ao professor</b> (1 vez cada).",'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'],
   ["Resposta de risco","Vale 1 vez: ative antes de responder. Se errar, você volta 3 questões em vez de sair. Se acertar, perde a ajuda.",'<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
   ["Estude pelo comentário","Depois de cada resposta aparece o comentário do gabarito. As que você errar, dá para revisar depois em cartões, no Estudo.",'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/>']];
+/* "Como funcionam os cartões": as regras do estudo no mesmo formato do guia */
+const CARTOES_COMO=[
+  ["Responda de cabeça","Leia a pergunta e, antes de ver a resposta, diga se você <b>sabe</b> ou <b>não sabe</b>. Você tem <b>45 segundos</b>; se o tempo acabar, a resposta aparece e conta como \"não sei\".",'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],
+  ["Veja a resposta e seja sincero","Depois de ver a resposta e o comentário, marque com sinceridade se <b>acertou</b> ou <b>errou</b>.",'<path d="M5 12l5 5 9-10"/>'],
+  ["O cartão volta na hora certa","Disse que sabia e acertou? Ele demora cada vez mais para voltar: <b>3, 7, 15, 30 e 60 dias</b>. Acertou sem certeza? Fica onde está. Errou? Volta para o começo, aparece de novo ainda hoje e outra vez amanhã.",'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>'],
+  ["Cuidado com a falsa certeza","Se disse que sabia e errou, o cartão ganha um <b>alerta</b> e volta logo.",'<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
+  ["Revisões e cartões novos","Todo dia as <b>revisões vêm primeiro</b>. Os novos seguem a sua trilha e a meta que você escolher: 10, 20, 30 ou 50 por dia.",'<rect x="4" y="6" width="14" height="14" rx="2"/><path d="M8 3h12v12"/>'],
+  ["Cartão dominado","Depois de <b>5 vezes seguidas</b> dizendo que sabe e acertando, o cartão fica dominado e só volta a cada 60 dias. Seu progresso fica salvo na conta. Dica: alguns minutos por dia rendem mais que horas de uma vez.",'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M16 5h3v2a3 3 0 0 1-3 3M8 5H5v2a3 3 0 0 0 3 3"/><path d="M12 13v4M8 20h8"/>']];
 let gdI=0,GDS=GD,gdK=GD_K,gdFim=null,gdFimTxt="Escolher minha trilha";
 function gdShow(i){gdI=i;const g=GDS[i];$("gdStep").textContent="Passo "+(i+1)+" de "+GDS.length;$("gdTitle").textContent=g[0];$("gdText").innerHTML=g[1];
   $("gdArt").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="var(--money)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+g[2]+'</svg>';
@@ -3761,7 +3769,7 @@ function renderStudyBox(){
     '<div class="stfoot">'+subjHtml+'<div class="row"><span class="small">Cartões novos por dia:</span>'+metaBtns+'</div><p class="small" style="margin:0"><button class="linkbtn" type="button" id="stHow">Como funciona o estudo?</button></p></div>';
   $("stGo").onclick=()=>{sfx.click();openStudySubj()};
   {const a=$("stLiteOff"),b=$("stLiteOn");if(a)a.onclick=()=>{const o=liteSt();o.mode="todas";liteSave(o);renderStudyBox()};if(b)b.onclick=()=>{const o=liteSt();o.mode="leve";liteSave(o);renderStudyBox()}}
-  const hl=$("stHow");if(hl)hl.onclick=()=>{sfx.click();$("ovHowto").hidden=false;$("howGo").focus()};
+  const hl=$("stHow");if(hl)hl.onclick=()=>{sfx.click();gdOpen(CARTOES_COMO,"gm-cartoes-como","Entendi",()=>{})};
   box.querySelectorAll("[data-meta]").forEach(b=>b.onclick=async()=>{
     const v=+b.dataset.meta;if(v===ST.meta)return;const old=ST.meta;ST.meta=v;renderStudyBox();
     const {error}=await sb.from("perfis").update({meta_estudo:v}).eq("id",user.id);if(error){ST.meta=old;renderStudyBox()}
@@ -3794,7 +3802,7 @@ $("ssNo").onclick=()=>{$("ovStSubj").hidden=true};
 $("ssGo").onclick=()=>{
   const sel=ssSel();if(!sel.length)return;sfx.click();setStudyPicked(sel);$("ovStSubj").hidden=true;
   if(!studyToday().due.length&&!studyToday().novosRestantes){renderStudyBox();return}
-  if(!ST.rows.size){$("ovHowto").hidden=false;$("howGo").focus()}else startStudy();
+  if(!ST.rows.size)gdOpen(CARTOES_COMO,"gm-cartoes-como","Entendi, começar",()=>startStudy());else startStudy();
 };
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ovStSubj").hidden)$("ssNo").click()});
 $("howGo").onclick=()=>{sfx.click();$("ovHowto").hidden=true;startStudy()};
