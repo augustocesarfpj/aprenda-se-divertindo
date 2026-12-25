@@ -2749,8 +2749,8 @@ function renderRevBadge(){
     box.hidden=false;$("revGo").onclick=()=>{sfx.click();setTab("estudo");startStudy()}}
 }
 /* matérias do Domínio por trilha, das mais cobradas para as menos */
-const DOM_TRILHA={policial:["port","const","pen","ppen","leg","adm","inf","rl","tran"],tribunais:["port","const","adm","pen","ppen","inf","rl"],
-  fiscal:["port","const","adm","rl","inf"],administrativa:["port","const","adm","inf","rl"],saude:["port","rl","inf","const"],
+const DOM_TRILHA={policial:["pen","ppen","leg","const","port","adm","inf","rl","tran"],tribunais:["port","const","adm","pen","ppen","inf","rl"],
+  fiscal:["rl","const","adm","port","inf"],administrativa:["adm","const","port","inf","rl"],saude:["port","rl","inf","const"],
   geral:["port","rl","const","adm","inf","pen","ppen","leg","tran"],enem:["port"]};
 function domTopK(){return (DOM_TRILHA[track]||[]).map(k=>DOMX.findIndex(M=>M.k===k&&domVe(M))).filter(i=>i>=0)}
 function domOrdem(){const top=domTopK();return top.concat(DOMX.map((M,i)=>i).filter(i=>!top.includes(i)&&domVe(DOMX[i])))}
