@@ -3532,7 +3532,13 @@ function stAplica(on){
   if(d&&!visto){visto=true;try{localStorage.setItem("gm-dom-visto","1")}catch(e){}}
   $("stSegNew").hidden=visto;
 }
-function stAba(v){STABA=v==="d"?"d":"c";try{localStorage.setItem("gm-st-aba",STABA)}catch(e){}stAplica(domVisible())}
+function stAba(v){STABA=v==="d"?"d":"c";try{localStorage.setItem("gm-st-aba",STABA)}catch(e){}stAplica(domVisible());if(STABA==="d")setTimeout(()=>{try{domTourPrimeira()}catch(e){}},0)}
+/* primeira vez na aba Domínio: o passo a passo abre sozinho, como nos cartões */
+function domTourPrimeira(){
+  let feito=true;try{feito=localStorage.getItem("gm-dom-tour")==="1"}catch(e){}
+  if(feito||!QS_OK||(user&&!PL.loaded)||document.querySelector('.ov:not([hidden])')||$("start").hidden||homeTab!=="estudo")return;
+  gdOpen(domTourSteps(),"gm-dom-tour","Começar agora",()=>{});
+}
 function domRender(){
   const box=$("domBox");if(!box||typeof DOMX==="undefined")return;
   if(user&&sb&&DOMV.uid!==user.id){DOMV.uid=user.id;DOMV.admin=false;const uid=user.id;
@@ -3542,6 +3548,7 @@ function domRender(){
   stAplica(true);const pode=domPode();if(pode&&user&&sb&&!(DOMS.uid===user.id&&DOMS.ok))domSync();
   const d=domLoad();
   let h=pode||(user&&!PL.loaded)?'':'<div class="dmlock"><span class="dmlockic" aria-hidden="true">🎁</span><div class="dmmsg"><b>Experimente o Domínio grátis</b><span class="small">O assunto 1 de cada matéria está liberado nos níveis Amador e Profissional. Com o Premium, você libera os 10 assuntos, o nível Expert e as discursivas com espelho de correção.</span></div><button class="btn ghost" type="button" id="dmPrem">Conhecer o Premium</button></div>';
+  h+='<p class="small" style="margin:0"><button class="linkbtn" type="button" id="dmHow">Como funciona o Domínio?</button></p>';
   const ordem=domOrdem(),nTop=domTopK().length;
   ordem.forEach((k,pos)=>{const M=DOMX[k];if(!domVe(M))return;
     if(pos===0&&nTop)h+='<span class="eyebrow dmgrp">Mais cobradas na trilha '+TRACKS[track].n+'</span>';
@@ -3552,7 +3559,6 @@ function domRender(){
     h+='<button type="button" class="dmcard" data-domm="'+k+'"><span class="dmring" style="background:conic-gradient(var(--money) '+deg+'deg,var(--money-soft) 0)"><span>'+ab+'/'+M.a.length+'</span></span><span class="dmtx"><b>'+M.n+'</b><span class="small"></span></span><span class="dmgo" aria-hidden="true">›</span></button>';
   });
   if(pode)h+='<p class="small" style="margin:0">'+(user?(DOMS.ok&&DOMS.uid===user.id?"Seu progresso fica salvo na sua conta.":"Sincronizando seu progresso com a conta…"):"Seu progresso fica salvo só neste aparelho. Entre na sua conta para não perder nada.")+'</p>';
-  h+='<p class="small" style="margin:0"><button class="linkbtn" type="button" id="dmHow">Como funciona o Domínio?</button></p>';
   box.innerHTML=h;
   {const hw=$("dmHow");if(hw)hw.onclick=()=>{sfx.click();gdOpen(domTourSteps(),DT_K,"Entendi",()=>{})}}
   box.querySelectorAll(".dmcard").forEach(b=>{const M=DOMX[+b.dataset.domm],sc=domScan(M,d),cur=sc.find(x=>x.pode&&!x.st.abre)||sc.find(x=>x.pode&&x.st.cur);
