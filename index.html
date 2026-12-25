@@ -2275,9 +2275,10 @@ $("btnAgain").onclick=()=>{sfx.click();newGame()};
 $("btnHome").onclick=()=>{renderStart();show("start")};
 
 function show(id){if(id!=="sim"&&typeof simStopClock==="function")simStopClock();["start","game","end","study","sim","dom"].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
-let homeTab="jogo";try{const t=localStorage.getItem("gm-tab");if(["jogo","estudo","ranking","conta"].includes(t))homeTab=t}catch(e){}
+/* ao abrir o app, começa sempre no Jogo; só um recarregamento na mesma sessão mantém a aba */
+let homeTab="jogo";try{const t=sessionStorage.getItem("gm-tab");if(["jogo","estudo","ranking","conta"].includes(t))homeTab=t;localStorage.removeItem("gm-tab")}catch(e){}
 function setTab(t){
-  homeTab=t;try{localStorage.setItem("gm-tab",t)}catch(e){}
+  homeTab=t;try{sessionStorage.setItem("gm-tab",t)}catch(e){}
   $("start").dataset.tab=t;
   document.querySelectorAll(".tabbar .tab").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(t==="estudo")renderStudyBox();
