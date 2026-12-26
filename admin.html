@@ -109,10 +109,10 @@ async function start(){
   shell();load();
 }
 function shell(){
-  const tabs=[["geral","Visão geral"],["retencao","Retenção"],["jogadores","Jogadores"],["conteudo","Conteúdo"],["questoes","Questões"],["dominio","Domínio"],["simulados","Simulados"],["erros","Erros reportados"],["rankings","Rankings"],["pagamentos","Pagamentos"],["assinantes","Assinantes"],["indicacoes","Indicações"],["config","Configurações"]];
+  const tabs=[["geral","Visão geral"],["retencao","Retenção"],["origem","Origem"],["jogadores","Jogadores"],["conteudo","Conteúdo"],["questoes","Questões"],["dominio","Domínio"],["simulados","Simulados"],["erros","Erros reportados"],["rankings","Rankings"],["pagamentos","Pagamentos"],["assinantes","Assinantes"],["indicacoes","Indicações"],["config","Configurações"]];
   $("app").innerHTML='<div class="row" style="justify-content:space-between"><div class="tabs" role="tablist">'+tabs.map(([k,n])=>'<button class="tab" role="tab" data-t="'+k+'" aria-selected="'+(ST.tab===k)+'">'+n+'</button>').join("")+'</div><div class="row"><span class="small" id="upd"></span><button class="btn ghost" id="rel">Atualizar</button></div></div><div id="view" style="display:grid;gap:16px"></div>';
   document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ST.tab=b.dataset.t;document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-selected",x===b));render()});
-  $("rel").onclick=()=>{PAY.pag=PAY.ass=PAY.ind=PAY.cfg=null;DM.list=null;SM.list=null;ER.list=null;load();erCount()};
+  $("rel").onclick=()=>{PAY.pag=PAY.ass=PAY.ind=PAY.cfg=null;ORG.list=null;DM.list=null;SM.list=null;ER.list=null;load();erCount()};
   erCount();
 }
 async function load(){
@@ -124,7 +124,7 @@ async function load(){
     $("upd").textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});render();
   }catch(e){$("view").innerHTML='<div class="panel"><p class="flash" role="alert">'+esc(errMsg(e))+'</p></div>'}
 }
-function render(){const v=$("view");if(!ST.data.tot)return;({geral:vGeral,retencao:vRet,jogadores:vJog,conteudo:vCont,rankings:vRk,questoes:vQue,dominio:vDom,simulados:vSim,erros:vErr,pagamentos:vPag,assinantes:vAss,indicacoes:vInd,config:vCfg})[ST.tab](v)}
+function render(){const v=$("view");if(!ST.data.tot)return;({geral:vGeral,retencao:vRet,origem:vOrig,jogadores:vJog,conteudo:vCont,rankings:vRk,questoes:vQue,dominio:vDom,simulados:vSim,erros:vErr,pagamentos:vPag,assinantes:vAss,indicacoes:vInd,config:vCfg})[ST.tab](v)}
 
 /* Domínio: quem está jogando as trilhas por matéria */
 const DM={list:null,err:"",q:""};
@@ -181,6 +181,29 @@ function vRet(v){
   v.innerHTML='<div class="panel"><h2>Quem volta a jogar</h2><p class="small">Cada linha é a semana em que as contas foram criadas (segunda a domingo). As colunas mostram quantas dessas contas jogaram na mesma semana e nas semanas seguintes. O número mais importante é a <b>semana +1</b>: quem volta na semana seguinte.</p>'
   +(R.length?'<div class="tablewrap"><table class="cohort"><thead><tr><th>Semana de cadastro</th><th class="n">Contas</th><th>Mesma semana</th><th>Semana +1</th><th>Semana +2</th><th>Semana +3</th><th>Semana +4</th></tr></thead><tbody>'+R.map(r=>{const w=new Date(r.semana+"T12:00:00-03:00").getTime(),f=k=>w+k*7*864e5>now;return'<tr><td>'+dd(r.semana)+'</td><td class="n">'+r.contas+'</td>'+cell(r.s0,r.contas,false)+cell(r.s1,r.contas,f(1))+cell(r.s2,r.contas,f(2))+cell(r.s3,r.contas,f(3))+cell(r.s4,r.contas,f(4))+'</tr>'}).join("")+'</tbody></table></div>':'<p class="small">Ainda não há contas no período.</p>')
   +'<p class="small">Meta do plano de marketing: 40% ou mais voltando na semana +1. A semana atual ainda está em andamento.</p></div>';
+}
+/* Origem: de onde vêm os jogadores (links com ?de=... ou o site que mandou a pessoa) */
+const ORG={list:null,err:"",dias:30};
+const ORG_NOME={ig:"Instagram",story:"Stories do Instagram",tt:"TikTok",zap:"WhatsApp",fb:"Facebook",yt:"YouTube",x:"X (Twitter)",google:"Google",busca:"Outras buscas",site:"Outros sites","(sem origem)":"Direto ou desconhecido"};
+const ORG_LINKS=[["ig","Bio do Instagram"],["story","Stories"],["tt","TikTok"],["zap","Grupos de WhatsApp"],["yt","YouTube"]];
+async function vOrig(v){
+  if(!ORG.list){v.innerHTML='<div class="panel"><p class="small">Carregando as origens…</p></div>';
+    try{ORG.list=await rpc("admin_origens",{p_dias:ORG.dias})||[];ORG.err=""}catch(e){ORG.list=[];ORG.err=errMsg(e)}
+    if(ST.tab!=="origem")return}
+  const L=ORG.list,pct=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+  const tot=L.reduce((t,r)=>({v:t.v+r.visitantes,c:t.c+r.contas,j:t.j+r.jogaram,r:t.r+r.voltaram,p:t.p+r.pagaram}),{v:0,c:0,j:0,r:0,p:0});
+  v.innerHTML='<div class="panel"><div class="row" style="justify-content:space-between"><h2>De onde vêm os jogadores</h2><label class="small">Período <select id="orgDias">'+[7,30,90,365].map(d=>'<option value="'+d+'"'+(d===ORG.dias?' selected':'')+'>'+(d===365?'1 ano':d+' dias')+'</option>').join("")+'</select></label></div>'
+  +'<p class="small"><b>Visitantes</b>: aparelhos que abriram o jogo no período. <b>Contas</b>: contas criadas no período. <b>Jogaram</b> e <b>voltaram</b> (jogaram em 2 dias ou mais) e <b>pagaram</b> contam só essas contas novas. Quem chegou antes desta contagem existir aparece como “direto ou desconhecido”.</p>'
+  +(ORG.err?'<p class="flash" role="alert">'+esc(ORG.err)+(/admin_origens/.test(ORG.err)?' — rode o SQL 232-origem-dos-jogadores.sql.':'')+'</p>':'')
+  +(L.length?'<div class="tablewrap"><table><thead><tr><th>Origem</th><th class="n">Visitantes</th><th class="n">Contas</th><th class="n">Viraram conta</th><th class="n">Jogaram</th><th class="n">Voltaram</th><th class="n">Pagaram</th></tr></thead><tbody>'
+    +L.map(r=>'<tr><td>'+esc(ORG_NOME[r.origem]||r.origem)+'</td><td class="n">'+r.visitantes+'</td><td class="n">'+r.contas+'</td><td class="n">'+pct(r.contas,r.visitantes)+'</td><td class="n">'+r.jogaram+'</td><td class="n">'+r.voltaram+' <span class="small">('+pct(r.voltaram,r.contas)+')</span></td><td class="n">'+r.pagaram+'</td></tr>').join("")
+    +'<tr><td><b>Total</b></td><td class="n"><b>'+tot.v+'</b></td><td class="n"><b>'+tot.c+'</b></td><td class="n">'+pct(tot.c,tot.v)+'</td><td class="n">'+tot.j+'</td><td class="n">'+tot.r+' <span class="small">('+pct(tot.r,tot.c)+')</span></td><td class="n">'+tot.p+'</td></tr></tbody></table></div>'
+    :(ORG.err?'':'<p class="small">Ainda não há dados de origem no período.</p>'))
+  +'</div><div class="panel"><h2>Links para divulgar</h2><p class="small">Use um link diferente em cada lugar. Quem chegar por ele fica marcado com essa origem, mesmo se criar a conta dias depois.</p><div style="display:grid;gap:8px">'
+  +ORG_LINKS.map(([k,n])=>{const u="https://aprendasedivertindo.com.br/?de="+k;return '<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>'+esc(n)+'</b><br><span class="small">'+esc(u)+'</span></span><button class="btn ghost" data-cp="'+esc(u)+'">Copiar</button></div>'}).join("")
+  +'</div><p class="small">Para outro lugar, troque o final: ?de=nome (letras minúsculas, números, - ou _, até 20 caracteres).</p></div>';
+  $("orgDias").onchange=e=>{ORG.dias=+e.target.value;ORG.list=null;vOrig(v)};
+  v.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent="Copiado!"}catch(e){prompt("Copie o link:",b.dataset.cp)}setTimeout(()=>b.textContent="Copiar",1800)});
 }
 const POOL={};function pools(){if(POOL.ok)return;for(const [k,t] of Object.entries(TRACKS)){POOL[k]=[0,0,0,0,0];ST.data.que.forEach(r=>{if(t.s.includes(r.materia))POOL[k][r.nivel]+=r.qtd})}POOL.ok=1}
 function vJog(v){

@@ -2437,12 +2437,29 @@ const SB_LIB="vendor/supabase.js?v=2"; /* cópia do supabase-js 2.49.4 no própr
 let sb=null,user=null,perfil=null,gameStart=0,lastResult=null,authMode="in",delNotice=false;
 // código aleatório do aparelho, só para contar visitas e partidas sem conta (não identifica ninguém)
 const DEVICE=(()=>{try{let d=localStorage.getItem("gm-device");if(!/^[0-9a-f-]{36}$/.test(d||"")){d=crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem("gm-device",d)}return d}catch(e){return null}})();
+/* de onde a pessoa veio: ?de=ig (link da bio), ou o site que a mandou; vale a primeira origem do aparelho */
+const ORIGEM=(()=>{try{
+  const ok=v=>/^[a-z0-9_-]{1,20}$/.test(v||"");let o=null;try{o=JSON.parse(localStorage.getItem("gm-origem")||"null")}catch(e){}
+  if(o&&ok(o.o))return o.o;
+  let de=(new URLSearchParams(location.search).get("de")||"").toLowerCase().trim();
+  if(!ok(de)){const r=(document.referrer||"").toLowerCase();let h="";try{h=r?new URL(r).hostname:""}catch(e){}
+    de=/instagram/.test(h)?"ig":/tiktok/.test(h)?"tt":/facebook|fb\.com/.test(h)?"fb":/whatsapp|wa\.me/.test(h)?"zap":/(^|\.)t\.co$|twitter|x\.com/.test(h)?"x":/youtube|youtu\.be/.test(h)?"yt":/google\./.test(h)?"google":/bing\.|duckduckgo|yahoo/.test(h)?"busca":(h&&!/aprendasedivertindo/.test(h))?"site":""}
+  if(!ok(de))return null;
+  localStorage.setItem("gm-origem",JSON.stringify({o:de,em:new Date().toISOString()}));return de;
+}catch(e){return null}})();
 function logVisit(){
   if(!sb||!DEVICE)return;
   try{if(localStorage.getItem("gm-visit")===dayKey())return}catch(e){}
-  sb.from("visitas").insert({aparelho:DEVICE,logado:!!user}).then(({error})=>{
-    if(!error||error.code==="23505"){try{localStorage.setItem("gm-visit",dayKey())}catch(e){}}
+  const salvar=r=>{if(!r.error||r.error.code==="23505"){try{localStorage.setItem("gm-visit",dayKey())}catch(e){}}};
+  sb.from("visitas").insert(ORIGEM?{aparelho:DEVICE,logado:!!user,origem:ORIGEM}:{aparelho:DEVICE,logado:!!user}).then(r=>{
+    if(r.error&&ORIGEM&&r.error.code!=="23505")sb.from("visitas").insert({aparelho:DEVICE,logado:!!user}).then(salvar,()=>{}); /* banco sem a coluna ainda */
+    else salvar(r);
   },()=>{});
+}
+function salvarOrigemConta(){
+  if(!sb||!user||!ORIGEM)return;const k="gm-origem-ok-"+user.id;
+  try{if(localStorage.getItem(k))return}catch(e){}
+  sb.rpc("registrar_origem",{p_origem:ORIGEM}).then(({error})=>{if(!error){try{localStorage.setItem(k,"1")}catch(e){}}},()=>{});
 }
 var CLOUD_TRY=0,BOOTERR=[];
 window.addEventListener("error",e=>{try{BOOTERR.push(String(e.message||"erro")+(e.lineno?" (linha "+e.lineno+")":""));if(BOOTERR.length>5)BOOTERR.shift()}catch(x){}});
@@ -2811,7 +2828,8 @@ $("gdSkip").onclick=()=>gdClose(false);
 $("ovGuide").addEventListener("keydown",e=>{if(e.key==="Escape")gdClose(false)});
 function gdMaybe(){
   try{if(localStorage.getItem(GD_K))return}catch(e){return}
-  if((stats.games||0)>0||user||location.search.length>1||location.hash.length>1){try{localStorage.setItem(GD_K,"1")}catch(e){}return}
+  const params=[...new URLSearchParams(location.search).keys()].filter(k=>k!=="de");
+  if((stats.games||0)>0||user||params.length||location.hash.length>1){try{localStorage.setItem(GD_K,"1")}catch(e){}return}
   if($("start").hidden||document.querySelector('.ov:not([hidden])'))return;
   gdOpen(GD,GD_K,"Escolher minha trilha",null);
 }
@@ -3122,6 +3140,7 @@ async function setUser(u){
   }
   try{loadPlanoInfo()}catch(e){}
   try{applyRkTabs()}catch(e){}
+  try{salvarOrigemConta()}catch(e){}
   if(user)setTimeout(()=>{try{domTourMaybe()}catch(e){}},5000);
   REF.data=null;REF.saque=false;REF.msg="";PL.loaded=false;
   studyReset();renderAcct();renderStudyBox();renderAnonInfo();SIM.info={};renderSimBox();if(user)loadStudy(true);plLoad();if(user)refClaim().then(refLoad);
