@@ -2579,7 +2579,8 @@ async function plLoad(){
   try{const {data,error}=await sb.rpc("meu_plano");if(error)throw error;const r=data||{};
     PL.premium=!!r.premium;PL.ate=r.ate;PL.origem=r.origem;PL.plano=r.plano;PL.pendente=r.pendente||null;PL.recusado=r.ultimo_recusado||null;
     PL.srv={provas:r.provas_hoje||0,cartoes:r.cartoes_hoje||0};if(r.limites)LIM={provas:+r.limites.provas||5,cartoes:+r.limites.cartoes||5};
-    if(typeof r.cobranca==="boolean")PREMIUM.cobranca=r.cobranca;PL.loaded=true;if(PL.pendente&&GWS.includes(PL.pendente.gateway)&&!PB.checked){PB.checked=true;PB.gw=PL.pendente.gateway;pbCheck()}}
+    if(typeof r.cobranca==="boolean")PREMIUM.cobranca=r.cobranca;PL.loaded=true;if(PL.pendente&&GWS.includes(PL.pendente.gateway)&&!PB.checked){PB.checked=true;PB.gw=PL.pendente.gateway;pbCheck()}
+    if(MP_VOLTA&&!MP_VOLTA_FEITO){MP_VOLTA_FEITO=true;PB.gw="mercadopago";openPremium();pbCheck();pbStart()}}
   catch(e){}
   renderPlan();if(typeof renderSimBoxNow==="function"&&SIM.info[track])renderSimBoxNow();
   if(typeof domRender==="function")domRender();
@@ -2611,6 +2612,7 @@ function renderPmBody(){
   if(!user){box.innerHTML='<p class="small" style="margin:0">Primeiro crie sua conta grátis: o Premium fica ligado a ela.</p><div class="row"><button class="btn money" type="button" id="pmUp">Criar conta grátis</button><button class="btn ghost" type="button" id="pmIn">Já tenho conta</button></div>';
     $("pmUp").onclick=()=>{$("ovPremium").hidden=true;openAuth("up")};$("pmIn").onclick=()=>{$("ovPremium").hidden=true;openAuth("in")};return}
   const p=PL.pendente;
+  if(ehCartao(p)){PB.gw="mercadopago";renderCardPend(box,p);return}
   if(p&&GWS.includes(p.gateway)&&p.pix_copia){PB.gw=p.gateway;renderPbPend(box,p);return}
   if(p){
     const code=pixCode(p.valor,"P"+String(p.id).slice(0,8)),L=pmProofLinks(p);
@@ -2646,6 +2648,12 @@ function renderPmBody(){
 // Pix automático: Mercado Pago (preferido, se ligado) ou PagBank
 const GWS=["pagbank","mercadopago"],pixGw=()=>PREMIUM.mp?"mercadopago":PREMIUM.pagbank?"pagbank":null,gwNome=g=>g==="mercadopago"?"Mercado Pago":"PagBank";
 const PB={timer:null,until:0,checked:false,busy:false,gw:"pagbank"};
+/* Cartão pelo Checkout Pro do Mercado Pago: por enquanto só para administradores (CARTAO_TODOS libera para todos) */
+const CARTAO_TODOS=false;let SOU_ADM=false;const cartaoOk=()=>PB.gw==="mercadopago"&&(CARTAO_TODOS||SOU_ADM);
+const MP_VOLTA=(()=>{try{const u=new URL(location.href);if(u.searchParams.get("mp")!=="cartao")return false;
+  ["mp","collection_id","collection_status","payment_id","status","external_reference","payment_type","merchant_order_id","preference_id","site_id","processing_mode","merchant_account_id"].forEach(k=>u.searchParams.delete(k));
+  history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);return true}catch(e){return false}})();let MP_VOLTA_FEITO=false;
+const ehCartao=p=>!!(p&&p.gateway==="mercadopago"&&/^https:\/\//.test(p.pix_copia||""));
 async function pbCall(body){const {data,error}=await sb.functions.invoke(PB.gw==="mercadopago"?"mercadopago-pix":"pagbank-pix",{body});
   if(error){let d=null;try{d=await error.context.json()}catch(e){}const er=new Error((d&&d.erro)||error.message||"ERRO");er.detalhe=d&&d.detalhe;throw er}return data}
 function pbStop(){if(PB.timer){clearInterval(PB.timer);PB.timer=null}}
@@ -2667,8 +2675,11 @@ function renderPbForm(box){
     +'<label>CPF<input type="text" id="pbCpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></label></div>'
     +'<p class="small" style="margin:0">O CPF é pedido pelo '+gwNome(PB.gw)+' para gerar o Pix. Ele vai só para o '+gwNome(PB.gw)+': não fica guardado no jogo.</p>'
     +'<span class="eyebrow">3. Pague e pronto</span><div class="row"><button class="btn money" type="button" id="pbGo">Gerar Pix</button></div>'
-    +'<p class="small" style="margin:0">O Premium é liberado sozinho assim que o Pix cair, em poucos segundos. Pagamento único, sem renovação automática: para renovar, é só pagar de novo e os meses são somados.</p><p class="small err" id="pmErr" role="alert" style="margin:0" hidden></p>';
-  const btnTxt=()=>{const v=PREMIUM.precos[PL.escolha];$("pbGo").textContent="Gerar Pix de "+fmtBRL(v)};
+    +'<p class="small" style="margin:0">O Premium é liberado sozinho assim que o Pix cair, em poucos segundos. Pagamento único, sem renovação automática: para renovar, é só pagar de novo e os meses são somados.</p>'
+    +(cartaoOk()?'<span class="eyebrow">Ou pague com cartão</span><div class="row"><button class="btn ghost" type="button" id="pbCard">💳 Pagar com cartão</button></div><p class="small" id="pbCardInfo" style="margin:0"></p>':'')
+    +'<p class="small err" id="pmErr" role="alert" style="margin:0" hidden></p>';
+  const btnTxt=()=>{const v=PREMIUM.precos[PL.escolha];$("pbGo").textContent="Gerar Pix de "+fmtBRL(v);
+    if($("pbCard")){$("pbCard").textContent="💳 Pagar "+fmtBRL(v)+" com cartão";$("pbCardInfo").textContent="Você paga na página segura do Mercado Pago (o cartão não passa pelo jogo) e volta já Premium. "+(PL.escolha==="mensal"?"Plano mensal: só à vista.":"Em até 3x, com o acréscimo das parcelas cobrado pelo Mercado Pago, ou à vista sem acréscimo.")}};
   if(!PREMIUM.precos[PL.escolha])PL.escolha=(PLANOS.find(([k])=>PREMIUM.precos[k]>0)||["mensal"])[0];
   box.querySelectorAll("input[name=pmPlan]").forEach(r=>{r.checked=r.value===PL.escolha;r.onchange=()=>{PL.escolha=r.value;btnTxt()}});btnTxt();
   $("pbCpf").oninput=e=>{e.target.value=cpfMask(e.target.value)};
@@ -2679,6 +2690,24 @@ function renderPbForm(box){
     b.disabled=true;b.textContent="Gerando Pix…";
     try{const d=await pbCall({acao:"criar",plano:PL.escolha,cpf,nome});PL.pendente=d;renderPmBody();renderPlan()}
     catch(e){console.warn(PB.gw,e);pbErr(e);b.disabled=false;btnTxt()}};
+  if($("pbCard"))$("pbCard").onclick=async()=>{const b=$("pbCard"),el=$("pmErr");el.hidden=true;b.disabled=true;b.textContent="Abrindo o Mercado Pago…";
+    try{const d=await pbCall({acao:"cartao",plano:PL.escolha});if(!d||!d.url)throw new Error("MERCADOPAGO");PL.pendente=d;location.href=d.url}
+    catch(e){console.warn("cartao",e);const m=String(e&&e.message||"");el.hidden=false;
+      el.textContent=m.includes("fetch")||m.includes("Failed to send")?"Sem conexão. Tente de novo.":m==="PLANO_INVALIDO"?"Esse plano não está disponível agora.":"Não conseguimos abrir o pagamento com cartão agora."+(e&&e.detalhe?" ("+e.detalhe+")":"")+" Você pode pagar pelo Pix.";
+      b.disabled=false;btnTxt()}};
+}
+function renderCardPend(box,p){
+  box.innerHTML='<div class="plan pro"><b>Pagamento com cartão em andamento</b><span class="usage">Plano '+esc(planName(p.plano))+' · '+fmtBRL(p.valor)+'</span>'
+    +'<span class="usage">Assim que o Mercado Pago aprovar, o Premium é liberado sozinho. Se ainda não terminou o pagamento, continue pelo botão abaixo.</span></div>'
+    +'<p class="small" id="pbSt" role="status" style="margin:0">⏳ Conferindo com o Mercado Pago…</p>'
+    +'<div class="row"><a class="btn money" id="pbCont" href="#">Continuar no Mercado Pago</a><button class="btn ghost" type="button" id="pbCheck">Já paguei, conferir agora</button></div>'
+    +'<div class="row"><button class="linkbtn" type="button" id="pmSwap">Trocar de plano ou pagar com Pix</button><button class="linkbtn" type="button" id="pmCancel">Cancelar pedido</button></div><p class="small err" id="pmErr" role="alert" style="margin:0" hidden></p>';
+  $("pbCont").href=p.pix_copia;
+  $("pbCheck").onclick=async()=>{const b=$("pbCheck");b.disabled=true;$("pbSt").textContent="Conferindo com o Mercado Pago…";await pbCheck();
+    if(PL.pendente){$("pbSt").textContent="Ainda não aparece como aprovado. Se você concluiu o pagamento, aguarde alguns segundos: conferimos de novo sozinhos.";b.disabled=false}};
+  setTimeout(()=>{const st=$("pbSt");if(st&&PL.pendente&&st.textContent.startsWith("⏳"))st.textContent="Se já pagou, o Premium aparece em instantes."},8000);
+  $("pmSwap").onclick=()=>{pbStop();PL.pendente=null;PL.escolha=p.plano;renderPmBody()};
+  $("pmCancel").onclick=async()=>{pbStop();try{const {error}=await sb.rpc("cancelar_pedido");if(error)throw error;PL.pendente=null;renderPmBody();renderPlan()}catch(e){pmErr(e)}};
 }
 function pbErr(e){const el=$("pmErr");if(!el)return;const m=String(e&&e.message||"");el.hidden=false;
   el.textContent=m.includes("fetch")||m.includes("Failed to send")?"Sem conexão. Tente de novo.":m==="CPF"?"Confira o CPF: esse número não é válido.":m==="PLANO_INVALIDO"?"Esse plano não está disponível agora.":m==="PAGBANK_DESLIGADO"||m==="MP_DESLIGADO"?"O Pix automático está em manutenção. Tente de novo mais tarde.":"Não conseguimos gerar o Pix automático agora."+(e&&e.detalhe?" ("+e.detalhe+")":"");
@@ -3200,7 +3229,7 @@ function renderAcct(){
     $("btnPass").onclick=()=>{sfx.click();openNewPass();$("npTitle").textContent="Trocar sua senha";$("npTitle").previousElementSibling.textContent="Sua conta"};
     renderPlan();renderRef();
     $("btnDelete").onclick=()=>{sfx.click();$("delMsg").textContent="";$("delMsg").className="small";$("delYes").disabled=false;$("ovDelete").hidden=false};
-    const uid=user.id;sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){if(!CONTA_NOVA){CONTA_NOVA=true;applyConta();if(!$("start").hidden)renderStart()}if(!$("admLink")){const ac=document.querySelector("#acct .acts,#cfgIn .acts");if(ac){const l=document.createElement("a");l.id="admLink";l.className="btn ghost";l.href="admin.html";l.textContent="Administração";l.style.textDecoration="none";ac.prepend(l)}}}},()=>{});
+    const uid=user.id;sb.rpc("admin_eu").then(({data})=>{if(data===true&&user&&user.id===uid){SOU_ADM=true;if(!$("ovPremium").hidden&&$("pbGo"))renderPmBody();if(!CONTA_NOVA){CONTA_NOVA=true;applyConta();if(!$("start").hidden)renderStart()}if(!$("admLink")){const ac=document.querySelector("#acct .acts,#cfgIn .acts");if(ac){const l=document.createElement("a");l.id="admLink";l.className="btn ghost";l.href="admin.html";l.textContent="Administração";l.style.textDecoration="none";ac.prepend(l)}}}},()=>{});
   }else{
     a.innerHTML=delNotice?'<span>Sua conta e seus dados foram excluídos.</span><div class="acts"><button class="btn" type="button" id="btnLogin">Criar nova conta</button></div>'
       :'<span>Crie uma conta grátis para salvar seu progresso em qualquer aparelho e liberar o módulo de estudo.</span><div class="acts"><button class="btn" type="button" id="btnLogin">Entrar ou criar conta</button></div>';

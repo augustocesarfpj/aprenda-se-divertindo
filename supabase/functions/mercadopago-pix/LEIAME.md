@@ -23,3 +23,14 @@ Com isto ligado, o jogador escolhe o plano, informa nome e CPF, o Mercado Pago g
 Se algo falhar, a mensagem do Mercado Pago aparece entre parênteses na janela do Premium, e o registro completo fica em Supabase → Edge Functions → mercadopago-pix → Logs.
 
 Para desligar a qualquer momento: desmarque em admin.html. Se o PagBank estiver ligado, ele volta a ser usado; senão, volta o Pix manual.
+
+## Cartão de crédito (Checkout Pro)
+
+A mesma função gera o link de pagamento com cartão. O jogador toca em **Pagar com cartão**, paga na página do Mercado Pago (o cartão não passa pelo jogo) e volta ao jogo; o Premium é liberado sozinho quando o pagamento é aprovado.
+
+- Mensal: só à vista. Planos de 3 meses ou mais: até 3x, com o acréscimo das parcelas pago pelo comprador.
+- Preço igual ao do Pix. Pagamento único, sem renovação automática.
+- Boleto, Pix e parcelas sem cartão ficam fora da página do Mercado Pago (o Pix continua dentro do jogo).
+- O aviso de pagamento vem pela própria preferência (notification_url), sem mudar os Webhooks da aplicação.
+
+Para ligar: rode `supabase/240-pagamento-cartao-mercadopago.sql` e publique de novo esta função (Deploy). O botão aparece primeiro só para administradores; para liberar a todos, mude `CARTAO_TODOS` para `true` no index.html.

@@ -13,7 +13,11 @@
 // Chamadas:
 //   POST {acao:"criar", plano, cpf, nome}  (com o login do jogador)  → gera o Pix
 //   POST {acao:"verificar"}                (com o login do jogador)  → pergunta ao Mercado Pago se já pagou
-//   POST ?wh=1                             (o Mercado Pago chama)    → aviso de pedido (evento "order")
+//   POST {acao:"cartao", plano}            (com o login do jogador)  → link do Checkout Pro (cartão)
+//   POST ?wh=1                             (o Mercado Pago chama)    → aviso de pedido (evento "order") ou de pagamento com cartão ("payment")
+//
+// Cartão (Checkout Pro): mensal só à vista; planos de 3 meses ou mais em até 3x, com o acréscimo das parcelas pago pelo comprador.
+// Boleto, Pix e parcelas sem cartão ficam fora da página (o Pix continua sendo gerado dentro do jogo).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
@@ -71,6 +75,33 @@ async function conferir(orderId: string) {
   return data;
 }
 
+// ---- cartão (Checkout Pro) ----
+const SITE = "https://aprendasedivertindo.com.br";
+
+async function confirmarCartao(pay: any) {
+  if (!pay || pay.status !== "approved") return { ok: false, motivo: "NAO_PAGO", status: pay?.status };
+  const ref = String(pay.external_reference ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(ref)) return { ok: false, motivo: "REF" };
+  const centavos = Math.round((Number(pay.transaction_amount) || 0) * 100);
+  const { data, error } = await db.rpc("mp_confirmar_cartao", { p_ref: ref, p_pagamento: String(pay.id), p_centavos: centavos });
+  if (error) return { ok: false, motivo: "BANCO", detalhe: error.message };
+  return data;
+}
+
+async function conferirPagamento(id: string) {
+  if (!/^[0-9]{4,30}$/.test(id)) return { ok: false, motivo: "ID" };
+  const r = await mp("/v1/payments/" + id);
+  if (!r.ok) return { ok: false, motivo: "MP_" + r.status };
+  return confirmarCartao(r.body);
+}
+
+async function conferirPedidoCartao(pedidoId: string) {
+  const r = await mp("/v1/payments/search?sort=date_created&criteria=desc&external_reference=" + encodeURIComponent(pedidoId));
+  if (!r.ok) return { ok: false, motivo: "MP_" + r.status };
+  const pago = (r.body?.results ?? []).find((x: any) => x?.status === "approved");
+  return pago ? confirmarCartao(pago) : { ok: false, motivo: "NAO_PAGO" };
+}
+
 async function usuario(req: Request) {
   const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!jwt) return null;
@@ -93,6 +124,9 @@ Deno.serve(async (req) => {
     if (tipo === "order" && id) {
       const r = await conferir(id);
       console.log("webhook", id, JSON.stringify(r));
+    } else if (tipo === "payment" && id) {
+      const r = await conferirPagamento(id);
+      console.log("webhook cartão", id, JSON.stringify(r));
     }
     return json({ recebido: true }); // sempre 200 para o Mercado Pago não ficar repetindo
   }
@@ -106,7 +140,7 @@ Deno.serve(async (req) => {
     if (!p?.pagamento) return json({ status: "sem_pedido" });
     if (p.status === "confirmado") return json({ status: "confirmado" });
     if (p.status !== "pendente") return json({ status: p.status });
-    const r: any = await conferir(p.pagamento);
+    const r: any = String(p.pagamento).startsWith("pref_") ? await conferirPedidoCartao(p.id) : await conferir(p.pagamento);
     return json({ status: r?.ok ? "confirmado" : "pendente" });
   }
 
@@ -156,6 +190,43 @@ Deno.serve(async (req) => {
     await db.rpc("mp_registrar", { p_id: ped.id, p_pagamento: String(r.body.id), p_copia: pm.qr_code, p_qr: png, p_expira: exp.toISOString() });
     return json({ id: ped.id, plano: ped.plano, valor: ped.valor, criado_em: new Date().toISOString(),
                   gateway: "mercadopago", pix_copia: pm.qr_code, pix_qr: png, pix_expira: exp.toISOString() });
+  }
+
+  // ---- pagar com cartão: cria a preferência do Checkout Pro e devolve o link ----
+  if (body.acao === "cartao") {
+    const { data: ped, error } = await db.rpc("mp_novo_pedido", { p_user: user.id, p_plano: String(body.plano ?? "") });
+    if (error) return json({ erro: (error.message.match(/[A-Z_]{5,}/) ?? ["BANCO"])[0] }, 400);
+    const parcelas = ped.plano === "mensal" ? 1 : 3;
+    const r = await mp("/checkout/preferences", {
+      method: "POST",
+      headers: { "X-Idempotency-Key": "pref-" + ped.id },
+      body: JSON.stringify({
+        items: [{ id: ped.plano, title: "Premium " + ped.plano + " - Aprenda se Divertindo", quantity: 1,
+                  currency_id: "BRL", unit_price: Number((ped.centavos / 100).toFixed(2)) }],
+        payer: { email: ped.email ?? user.email },
+        external_reference: ped.id,
+        payment_methods: {
+          excluded_payment_types: [{ id: "ticket" }, { id: "bank_transfer" }, { id: "atm" }, { id: "digital_currency" }],
+          installments: parcelas,
+          default_installments: 1,
+        },
+        binary_mode: true,
+        back_urls: { success: SITE + "/?mp=cartao", pending: SITE + "/?mp=cartao", failure: SITE + "/?mp=cartao" },
+        auto_return: "approved",
+        notification_url: SB_URL + "/functions/v1/mercadopago-pix?wh=1",
+        statement_descriptor: "APRENDASEDIVERTINDO",
+      }),
+    });
+    const link = r.body?.init_point;
+    if (!r.ok || !link || !r.body?.id) {
+      await db.from("pagamentos").update({ status: "cancelado", decidido_em: new Date().toISOString(), obs: "Mercado Pago não abriu o cartão" }).eq("id", ped.id);
+      console.log("cartao falhou", r.status, JSON.stringify(r.body));
+      return json({ erro: "MERCADOPAGO", detalhe: r.body?.message || "HTTP " + r.status }, 502);
+    }
+    await db.rpc("mp_registrar", { p_id: ped.id, p_pagamento: "pref_" + r.body.id, p_copia: link, p_qr: null, p_expira: null });
+    await db.from("pagamentos").update({ tipo: "cartao" }).eq("id", ped.id); // se o SQL 240 ainda não rodou, só não marca o tipo
+    return json({ id: ped.id, plano: ped.plano, valor: ped.valor, criado_em: new Date().toISOString(),
+                  gateway: "mercadopago", pix_copia: link, url: link });
   }
 
   return json({ erro: "ACAO" }, 400);
