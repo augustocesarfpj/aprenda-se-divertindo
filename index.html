@@ -1013,7 +1013,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
     <form id="authForm" class="form" novalidate>
       <label id="fNomeL" hidden>Seu nome (aparece no ranking)<input id="fNome" maxlength="30" autocomplete="nickname"></label>
       <label>E-mail<input id="fEmail" type="email" autocomplete="email" inputmode="email"></label>
-      <label id="fPassL">Senha (mínimo 6 caracteres)<input id="fPass" type="password" autocomplete="current-password"></label>
+      <label id="fPassL">Senha<input id="fPass" type="password" autocomplete="current-password"></label>
       <p class="small" id="authHint" hidden style="margin:0">Digite o e-mail da sua conta e toque em "Pedir nova senha". Vai abrir um e-mail pronto para o suporte; é só enviar. Respondemos com uma senha provisória, que você pode trocar depois.</p>
       <div id="authCap" hidden style="min-height:65px"></div>
       <p class="small" id="authMsg" role="alert" style="margin:0"></p>
@@ -1030,7 +1030,7 @@ kbd{font-family:var(--f-mono);font-size:.7rem;opacity:.7;border:1px solid curren
     <span class="eyebrow">Recuperar senha</span>
     <h3 id="npTitle" style="margin:0">Crie sua senha nova</h3>
     <form id="npForm" class="form" novalidate>
-      <label>Senha nova (mínimo 6 caracteres)<input id="npPass" type="password" autocomplete="new-password"></label>
+      <label>Senha nova (mínimo 8 caracteres)<input id="npPass" type="password" autocomplete="new-password"></label>
       <label>Repita a senha nova<input id="npPass2" type="password" autocomplete="new-password"></label>
       <p class="small" id="npMsg" role="alert" style="margin:0"></p>
       <div class="row"><button class="btn" id="npGo" type="submit">Salvar senha nova</button><button class="btn ghost" type="button" id="npClose">Agora não</button></div>
@@ -2498,7 +2498,7 @@ $("npClose").onclick=()=>{$("ovNewPass").hidden=true};
 $("npForm").onsubmit=async ev=>{
   ev.preventDefault();const a=$("npPass").value,b=$("npPass2").value,m=$("npMsg");
   const say=(t,err)=>{m.textContent=t;m.className="small"+(err?" err":"")};
-  if(a.length<6)return say("A senha precisa ter pelo menos 6 caracteres.",true);
+  if(a.length<8)return say("A senha precisa ter pelo menos 8 caracteres.",true);
   if(a!==b)return say("As duas senhas não são iguais.",true);
   if(!sb||!user)return say("O link expirou. Peça um novo em \"Esqueci minha senha\".",true);
   const go=$("npGo");go.disabled=true;say("Salvando…");
@@ -3258,7 +3258,7 @@ function setAuthMode(m){
   $("fNomeL").hidden=!up;$("fPassL").hidden=rs;$("authHint").hidden=!rs;$("authHint").textContent=SENHA_AUTO?"Digite o e-mail da sua conta e toque em \"Pedir nova senha\". Você vai receber um link para criar a senha nova.":"Digite o e-mail da sua conta e toque em \"Pedir nova senha\". Vai abrir um e-mail pronto para o suporte; é só enviar. Respondemos com uma senha provisória, que você pode trocar depois.";
   $("authGo").textContent=rs?"Pedir nova senha":up?"Criar conta":"Entrar";
   $("authForgot").textContent=rs?"← Voltar para entrar":"Esqueci minha senha";$("authForgot").parentElement.hidden=up;
-  $("fPass").autocomplete=up?"new-password":"current-password";
+  $("fPass").autocomplete=up?"new-password":"current-password";$("fPassL").firstChild.nodeValue=up?"Senha (mínimo 8 caracteres)":"Senha";
   authMsg("");
 }
 function openAuth(m){setAuthMode(m);$("ovAuth").hidden=false;if(!CAP)capMount();(m==="up"?$("fNome"):$("fEmail")).focus()}
@@ -3299,7 +3299,7 @@ $("authForm").onsubmit=async ev=>{
     authMsg("Abrimos um e-mail pronto para "+CONTATO+". É só enviar. Se não abriu, mande um e-mail para esse endereço com o e-mail da sua conta.");
     return;
   }
-  if(password.length<6)return authMsg("A senha precisa ter pelo menos 6 caracteres.",true);
+  if(password.length<(authMode==="up"?8:6))return authMsg(authMode==="up"?"A senha precisa ter pelo menos 8 caracteres.":"Confira a senha digitada.",true);
   if(authMode==="up"&&nome.length<2)return authMsg("Digite seu nome (pelo menos 2 letras).",true);
   const captchaToken=CAPTCHA_KEY&&CAP?CAP.token():undefined;
   if(CAPTCHA_KEY&&!captchaToken)return authMsg("Confirme a verificação acima (\"Não sou um robô\") e tente de novo.",true);
