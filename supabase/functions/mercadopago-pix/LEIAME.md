@@ -33,4 +33,4 @@ A mesma função gera o link de pagamento com cartão. O jogador toca em **Pagar
 - Boleto, Pix e parcelas sem cartão ficam fora da página do Mercado Pago (o Pix continua dentro do jogo).
 - O aviso de pagamento vem pela própria preferência (notification_url), sem mudar os Webhooks da aplicação.
 
-Para ligar: rode `supabase/240-pagamento-cartao-mercadopago.sql` e publique de novo esta função (Deploy). O botão aparece primeiro só para administradores; para liberar a todos, mude `CARTAO_TODOS` para `true` no index.html.
+Para ligar: rode `supabase/240-pagamento-cartao-mercadopago.sql` e publique de novo esta função (Deploy). O botão está liberado para todos (`CARTAO_TODOS = true` no index.html; mude para `false` para voltar a mostrar só a administradores).

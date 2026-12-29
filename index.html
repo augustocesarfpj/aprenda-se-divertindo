@@ -2649,7 +2649,7 @@ function renderPmBody(){
 const GWS=["pagbank","mercadopago"],pixGw=()=>PREMIUM.mp?"mercadopago":PREMIUM.pagbank?"pagbank":null,gwNome=g=>g==="mercadopago"?"Mercado Pago":"PagBank";
 const PB={timer:null,until:0,checked:false,busy:false,gw:"pagbank"};
 /* Cartão pelo Checkout Pro do Mercado Pago: por enquanto só para administradores (CARTAO_TODOS libera para todos) */
-const CARTAO_TODOS=false;let SOU_ADM=false;
+const CARTAO_TODOS=true;let SOU_ADM=false;
 // teste: abrir o site com ?cartao=1 mostra o botão neste aparelho, em qualquer conta (?cartao=0 desliga)
 const CARTAO_TESTE=(()=>{try{const v=new URLSearchParams(location.search).get("cartao");if(v==="1")localStorage.setItem("gm-cartao","1");if(v==="0")localStorage.removeItem("gm-cartao");return localStorage.getItem("gm-cartao")==="1"}catch(e){return false}})();
 const cartaoOk=()=>PB.gw==="mercadopago"&&(CARTAO_TODOS||SOU_ADM||CARTAO_TESTE);
