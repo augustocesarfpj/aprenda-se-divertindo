@@ -2559,7 +2559,7 @@ function plFree(){const v=plVenceu();if(v)setTimeout(plLoad,0);return !!(user&&P
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&plVenceu())plLoad()});
 setInterval(()=>{if(plVenceu())plLoad()},60000);
 function plCan(k){return !plFree()||plUsed(k)<LIM[k]}
-let CAPTCHA_KEY="",CAP=null,SENHA_AUTO=false;
+let CAPTCHA_KEY="",CAP=null,SENHA_AUTO=null;
 function capMount(){if(!window.Captcha||$("ovAuth").hidden)return;Captcha.montar($("authCap"),CAPTCHA_KEY).then(w=>{CAP=w})}
 async function loadPlanoInfo(){
   if(!sb)return;
@@ -3255,7 +3255,7 @@ function setAuthMode(m){
   authMode=m;const up=m==="up",rs=m==="reset";
   $("tabIn").setAttribute("aria-selected",m==="in");$("tabUp").setAttribute("aria-selected",up);
   $("aTitle").textContent=rs?"Recuperar senha":up?"Criar sua conta":"Entrar na sua conta";
-  $("fNomeL").hidden=!up;$("fPassL").hidden=rs;$("authHint").hidden=!rs;$("authHint").textContent=SENHA_AUTO?"Digite o e-mail da sua conta e toque em \"Pedir nova senha\". Você vai receber um link para criar a senha nova.":"Digite o e-mail da sua conta e toque em \"Pedir nova senha\". Vai abrir um e-mail pronto para o suporte; é só enviar. Respondemos com uma senha provisória, que você pode trocar depois.";
+  $("fNomeL").hidden=!up;$("fPassL").hidden=rs;$("authHint").hidden=!rs;$("authHint").textContent=SENHA_AUTO!==false?"Digite o e-mail da sua conta e toque em \"Pedir nova senha\". Você vai receber um link para criar a senha nova.":"Digite o e-mail da sua conta e toque em \"Pedir nova senha\". Vai abrir um e-mail pronto para o suporte; é só enviar. Respondemos com uma senha provisória, que você pode trocar depois.";
   $("authGo").textContent=rs?"Pedir nova senha":up?"Criar conta":"Entrar";
   $("authForgot").textContent=rs?"← Voltar para entrar":"Esqueci minha senha";$("authForgot").parentElement.hidden=up;
   $("fPass").autocomplete=up?"new-password":"current-password";$("fPassL").firstChild.nodeValue=up?"Senha (mínimo 8 caracteres)":"Senha";
@@ -3283,7 +3283,7 @@ $("authForm").onsubmit=async ev=>{
   ev.preventDefault();if(!sb)return authMsg("Sem conexão com o servidor.",true);
   const email=$("fEmail").value.trim(),password=$("fPass").value,nome=$("fNome").value.trim();
   if(!/^\S+@\S+\.\S+$/.test(email))return authMsg("Confira o e-mail digitado.",true);
-  if(authMode==="reset"&&SENHA_AUTO&&sb){
+  if(authMode==="reset"&&SENHA_AUTO!==false&&sb){
     const captchaToken=CAPTCHA_KEY&&CAP?CAP.token():undefined;
     if(CAPTCHA_KEY&&!captchaToken)return authMsg("Confirme a verificação acima (\"Não sou um robô\") e tente de novo.",true);
     const go=$("authGo");go.disabled=true;authMsg("Enviando…");
