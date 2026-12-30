@@ -92,6 +92,7 @@ body::before{content:"";position:fixed;left:0;top:0;bottom:0;width:10px;
 .dailynv{display:flex!important;align-items:center;gap:12px}
 .dailynv>div{display:grid;gap:4px;flex:1;min-width:0}
 .dailynv b{font-size:1rem}
+.renewwarn{color:var(--danger,#c8364c)!important;font-weight:800}
 .renewbox{padding:14px;border-radius:12px;border:1.5px solid var(--money);background:var(--money-soft);display:grid;gap:8px}
 .renewbox[hidden]{display:none}
 .renewbox b{font-size:1rem}
@@ -2745,12 +2746,26 @@ function renderPlan(){
     else{el.hidden=false;let h;
       const fund=PREMIUM.fundador?'<span class="usage"><b>Preço de fundador:</b> '+fmtBRL(PREMIUM.precos.mensal)+' no mensal ou '+fmtBRL(PREMIUM.precos.trimestral)+' no trimestral.</span>':'';
       if(PL.premium&&PL.origem==="vitalicio")h='<div class="plan pro"><b>💎 Premium vitalício</b><span class="usage">Provas e estudo sem limite, para sempre.</span></div>';
-      else if(PL.premium)h='<div class="plan pro"><b>💎 Premium até '+fmtDate(PL.ate)+'</b><span class="usage">'+(PL.origem==="fundador"?"Presente para quem já jogava: 3 meses grátis. Obrigado por estar aqui desde o começo! ":PL.origem==="cortesia"?"Cortesia do Aprenda se Divertindo. ":"")+'Provas e estudo sem limite.</span>'+fund+(PL.pendente?'<span class="usage">Renovação aguardando confirmação: plano '+esc(planName(PL.pendente.plano))+' · '+fmtBRL(PL.pendente.valor)+'.</span>':'')+'<div class="row"><button class="btn ghost" type="button" id="planBtn">'+(PL.pendente?"Ver pedido":"Renovar")+'</button></div></div>';
-      else h='<div class="plan"><b>Plano grátis</b><span class="usage">'+plUsageText()+'</span>'+fund+(PL.pendente?'<span class="usage"><b>Pagamento em análise:</b> plano '+esc(planName(PL.pendente.plano))+' · '+fmtBRL(PL.pendente.valor)+'. Assim que confirmarmos, o Premium é liberado.</span>':PL.recusado?'<span class="usage err">Não confirmamos o pagamento do plano '+esc(planName(PL.recusado.plano))+(PL.recusado.obs?' ('+esc(PL.recusado.obs)+')':'')+'. Fale com a gente se já pagou.</span>':'')+'<div class="row"><button class="btn money" type="button" id="planBtn">'+(PL.pendente?"Ver pedido e Pix":"💎 Seja Premium · "+fmtBRL(PREMIUM.precos.mensal||12.9)+"/mês")+'</button></div></div>';
+      else if(PL.premium)h='<div class="plan pro"><b>💎 Premium até '+fmtDate(PL.ate)+'</b>'+(rnAviso()?'<span class="usage renewwarn">⚠️ '+rnAviso()+'</span>':'')+'<span class="usage">'+(PL.origem==="fundador"?"Presente para quem já jogava: 3 meses grátis. Obrigado por estar aqui desde o começo! ":PL.origem==="cortesia"?"Cortesia do Aprenda se Divertindo. ":"")+'Provas e estudo sem limite.</span>'+fund+(PL.pendente?'<span class="usage">Renovação aguardando confirmação: plano '+esc(planName(PL.pendente.plano))+' · '+fmtBRL(PL.pendente.valor)+'.</span>':'')+'<div class="row"><button class="btn '+(rnAviso()?"money":"ghost")+'" type="button" id="planBtn">'+(PL.pendente?"Ver pedido":"Renovar")+'</button></div></div>';
+      else h='<div class="plan"><b>Plano grátis</b><span class="usage">'+plUsageText()+'</span>'+(rnAviso()?'<span class="usage renewwarn">⚠️ '+rnAviso()+'</span>':'')+fund+(PL.pendente?'<span class="usage"><b>Pagamento em análise:</b> plano '+esc(planName(PL.pendente.plano))+' · '+fmtBRL(PL.pendente.valor)+'. Assim que confirmarmos, o Premium é liberado.</span>':PL.recusado?'<span class="usage err">Não confirmamos o pagamento do plano '+esc(planName(PL.recusado.plano))+(PL.recusado.obs?' ('+esc(PL.recusado.obs)+')':'')+'. Fale com a gente se já pagou.</span>':'')+'<div class="row"><button class="btn money" type="button" id="planBtn">'+(PL.pendente?"Ver pedido e Pix":"💎 Seja Premium · "+fmtBRL(PREMIUM.precos.mensal||12.9)+"/mês")+'</button></div></div>';
       el.innerHTML=h;const pb=$("planBtn");if(pb)pb.onclick=()=>{sfx.click();openPremium()}}
   }
-  renderAnonInfo();renderRenew();
+  renderAnonInfo();renderRenew();renderAcctBadge();
   try{renderDomCapa();if(!$("start").hidden)domRender()}catch(e){}
+}
+/* Premium perto de vencer: texto do aviso (ou "" se não houver), usado na aba Conta e no ponto vermelho da aba */
+function rnAviso(){
+  if(!user||!PL.loaded||!PREMIUM.loaded||!PREMIUM.cobranca||PL.pendente||PL.origem==="vitalicio")return "";
+  const dias=PL.ate?Math.ceil((new Date(PL.ate)-Date.now())/864e5):null;
+  if(PL.premium&&dias!=null&&dias<=7)return dias<=1?"Seu Premium vence amanhã. Renove para não perder o acesso.":"Seu Premium vence em "+dias+" dias. Renove para não perder o acesso.";
+  if(!PL.premium&&PREMIUM.fundador&&dias!=null&&dias>=-30&&dias<=0)return "Seu Premium de fundador venceu. Renove com o preço de fundador.";
+  return "";
+}
+function renderAcctBadge(){
+  const tab=document.querySelector('.tabbar .tab[data-tab="conta"]');if(!tab)return;
+  let dot=tab.querySelector(".tabdot");const a=rnAviso();
+  if(a){if(!dot){dot=document.createElement("span");dot.className="tabdot";tab.appendChild(dot)}dot.textContent="!";tab.setAttribute("aria-label","Conta, "+a)}
+  else if(dot){dot.remove();tab.removeAttribute("aria-label")}
 }
 /* aviso de renovação na capa: 7 dias antes de vencer (fundador: também até 30 dias depois) */
 const RNK="gm-renew-no";
